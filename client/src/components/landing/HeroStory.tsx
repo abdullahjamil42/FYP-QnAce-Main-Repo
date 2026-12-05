@@ -173,16 +173,16 @@ export default function HeroStory({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        <div
-          className="pointer-events-none absolute bottom-6 left-1/2 z-10 -translate-x-1/2"
-          style={{ opacity: pinned ? 1 - clamp(p / 0.05) : 1 }}
-          aria-hidden="true"
-        >
-          <div className="flex items-center gap-2 rounded-full border border-white/15 bg-qace-raised/90 px-4 py-2 text-sm text-qace-text shadow-lg backdrop-blur">
-            Scroll to see how it works
-            <ChevronDown size={16} strokeWidth={1.5} className="animate-bounce text-qace-primary" />
+        {pinned && (
+          <div
+            className="pointer-events-none absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1 text-xs text-qace-faint"
+            style={{ opacity: 1 - clamp(p / 0.05) }}
+            aria-hidden="true"
+          >
+            Scroll
+            <ChevronDown size={16} strokeWidth={1.5} className="animate-bounce" />
           </div>
-        </div>
+        )}
       </div>
     </section>
   );
