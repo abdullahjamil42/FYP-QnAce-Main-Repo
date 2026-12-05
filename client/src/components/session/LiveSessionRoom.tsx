@@ -26,11 +26,11 @@ const SCORE_CRITERIA: Record<string, string[]> = {
 const EMOTION_COLORS: Record<string, { bg: string; text: string; ring: string; dot: string }> = {
   confident: { bg: "bg-emerald-500/20", text: "text-emerald-200", ring: "ring-emerald-400", dot: "#34d399" },
   composed:  { bg: "bg-emerald-500/20", text: "text-emerald-200", ring: "ring-emerald-400", dot: "#34d399" },
-  engaged:   { bg: "bg-accent-500/20",    text: "text-accent-200",    ring: "ring-accent-400",    dot: "#e3f8ee" },
+  engaged:   { bg: "bg-accent-500/20",    text: "text-accent-200",    ring: "ring-accent-400",    dot: "#ffa070" },
   happy:     { bg: "bg-yellow-500/20",  text: "text-yellow-200",  ring: "ring-yellow-400",  dot: "#fbbf24" },
   positive:  { bg: "bg-emerald-500/20", text: "text-emerald-200", ring: "ring-emerald-400", dot: "#34d399" },
   good:      { bg: "bg-emerald-500/20", text: "text-emerald-200", ring: "ring-emerald-400", dot: "#34d399" },
-  excellent: { bg: "bg-accent-500/20",     text: "text-accent-200",     ring: "ring-accent-400",     dot: "#c9efdc" },
+  excellent: { bg: "bg-accent-500/20",     text: "text-accent-200",     ring: "ring-accent-400",     dot: "#ff8a4c" },
   neutral:   { bg: "bg-slate-500/20",   text: "text-slate-200",   ring: "ring-slate-400",   dot: "#94a3b8" },
   average:   { bg: "bg-slate-500/20",   text: "text-slate-200",   ring: "ring-slate-400",   dot: "#94a3b8" },
   uncertain: { bg: "bg-amber-500/20",   text: "text-amber-200",   ring: "ring-amber-400",   dot: "#f59e0b" },
@@ -349,7 +349,7 @@ export default function LiveSessionRoom() {
       <div className="grid gap-4 lg:grid-cols-12">
         {/* Video Section */}
         <section className="lg:col-span-8">
-          <div className="card-glow relative overflow-hidden rounded-3xl border border-white/10 bg-[#082820] p-3 ">
+          <div className="card-glow relative overflow-hidden rounded-3xl border border-white/10 bg-[#151517] p-3 ">
             <div className="absolute left-4 top-4 z-10 flex items-center gap-2 rounded-lg bg-black/45 px-3 py-1 text-xs">
               <span className={`h-2 w-2 rounded-full ${isConnected ? "bg-red-400 animate-pulse" : "bg-slate-400"}`} />
               <span>{isConnected ? "Live Recording" : "Not Connected"}</span>
@@ -581,7 +581,7 @@ export default function LiveSessionRoom() {
       </div>
     </main>
     {showCodingOverlay ? (
-      <div className="fixed inset-0 z-[100] overflow-auto bg-[#051a15] p-2">
+      <div className="fixed inset-0 z-[100] overflow-auto bg-[#0e0e10] p-2">
         <CodingRoundView
           problemId={codingProblemId}
           sessionId={sessionId ?? undefined}
@@ -630,29 +630,29 @@ function AIAvatarCard({ phase, voice }: { phase: string; voice: string }) {
         {/* Stylised AI head glyph */}
         <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-9 w-9">
           {/* Head shell */}
-          <rect x="9" y="10" width="30" height="24" rx="7" fill="rgba(201,239,220,0.10)" stroke="rgba(201,239,220,0.55)" strokeWidth="1.4" />
+          <rect x="9" y="10" width="30" height="24" rx="7" fill="rgba(255,138,76,0.10)" stroke="rgba(255,138,76,0.55)" strokeWidth="1.4" />
           {/* Left eye */}
-          <rect x="14" y="17" width="7" height="5" rx="2" fill="rgba(201,239,220,0.70)" />
+          <rect x="14" y="17" width="7" height="5" rx="2" fill="rgba(255,138,76,0.70)" />
           {/* Right eye */}
-          <rect x="27" y="17" width="7" height="5" rx="2" fill="rgba(201,239,220,0.70)" />
+          <rect x="27" y="17" width="7" height="5" rx="2" fill="rgba(255,138,76,0.70)" />
           {/* Mouth */}
-          <rect x="16" y="27" width="16" height="2.5" rx="1.25" fill="rgba(227,248,238,0.50)" />
+          <rect x="16" y="27" width="16" height="2.5" rx="1.25" fill="rgba(255,160,112,0.50)" />
           {/* Antenna stem */}
-          <line x1="24" y1="10" x2="24" y2="5" stroke="rgba(201,239,220,0.45)" strokeWidth="1.5" strokeLinecap="round" />
+          <line x1="24" y1="10" x2="24" y2="5" stroke="rgba(255,138,76,0.45)" strokeWidth="1.5" strokeLinecap="round" />
           {/* Antenna tip */}
-          <circle cx="24" cy="4" r="1.8" fill="rgba(201,239,220,0.65)" />
+          <circle cx="24" cy="4" r="1.8" fill="rgba(255,138,76,0.65)" />
           {/* Left ear port */}
-          <rect x="6" y="17" width="3" height="8" rx="1.5" fill="rgba(201,239,220,0.20)" stroke="rgba(201,239,220,0.35)" strokeWidth="1" />
+          <rect x="6" y="17" width="3" height="8" rx="1.5" fill="rgba(255,138,76,0.20)" stroke="rgba(255,138,76,0.35)" strokeWidth="1" />
           {/* Right ear port */}
-          <rect x="39" y="17" width="3" height="8" rx="1.5" fill="rgba(201,239,220,0.20)" stroke="rgba(201,239,220,0.35)" strokeWidth="1" />
+          <rect x="39" y="17" width="3" height="8" rx="1.5" fill="rgba(255,138,76,0.20)" stroke="rgba(255,138,76,0.35)" strokeWidth="1" />
           {/* Neck */}
-          <rect x="20" y="34" width="8" height="4" rx="2" fill="rgba(201,239,220,0.18)" stroke="rgba(201,239,220,0.30)" strokeWidth="1" />
+          <rect x="20" y="34" width="8" height="4" rx="2" fill="rgba(255,138,76,0.18)" stroke="rgba(255,138,76,0.30)" strokeWidth="1" />
         </svg>
       </div>
 
       {/* Mic badge — only when speaking */}
       {isSpeaking && (
-        <div className="absolute bottom-3 right-[calc(50%-34px)] z-20 flex h-5 w-5 items-center justify-center rounded-full bg-accent-500 shadow-[0_0_8px_rgba(201,239,220,0.6)]">
+        <div className="absolute bottom-3 right-[calc(50%-34px)] z-20 flex h-5 w-5 items-center justify-center rounded-full bg-accent-500 shadow-[0_0_8px_rgba(255,138,76,0.6)]">
           <svg viewBox="0 0 16 16" fill="currentColor" className="h-3 w-3 text-white">
             <path d="M8 1a2 2 0 0 0-2 2v4a2 2 0 1 0 4 0V3a2 2 0 0 0-2-2zm0 10a4 4 0 0 1-4-4H2a6 6 0 0 0 5 5.92V15H5v1h6v-1H9v-2.08A6 6 0 0 0 14 7h-2a4 4 0 0 1-4 4z" />
           </svg>
@@ -733,7 +733,7 @@ function RichScoreRow({ label, value, verdict }: { label: string; value: number;
         </div>
       </div>
       {/* Hover tooltip */}
-      <div className="pointer-events-none absolute left-0 top-7 z-20 hidden w-52 rounded-xl border border-white/10 bg-[#082820]/95 p-3 shadow-xl group-hover:block">
+      <div className="pointer-events-none absolute left-0 top-7 z-20 hidden w-52 rounded-xl border border-white/10 bg-[#151517]/95 p-3 shadow-xl group-hover:block">
         <p className="mb-1.5 text-[10px] font-semibold text-qace-muted">Measuring</p>
         <ul className="space-y-0.5">
           {criteria.map((c) => (
@@ -790,7 +790,7 @@ function AnimatedEmotionBadge({ label, emotion, history }: { label: string; emot
     <div className="flex items-center justify-between">
       <div
         className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all duration-300 ${colors.bg} ${colors.text} ${
-          flashing ? `ring-2 ${colors.ring} ring-offset-1 ring-offset-[#051a15]` : ""
+          flashing ? `ring-2 ${colors.ring} ring-offset-1 ring-offset-[#0e0e10]` : ""
         }`}
       >
         <span className="text-white/45">{label}:</span>

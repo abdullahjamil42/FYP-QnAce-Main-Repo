@@ -14,26 +14,26 @@ const config: Config = {
       },
       colors: {
         qace: {
-          dark: "#051a15",
-          surface: "#082820",
-          raised: "#0c3329",
-          primary: "#c9efdc",
-          accent: "#e3f8ee",
-          text: "#e8f5ee",
-          muted: "#8fb5a3",
-          faint: "#5f8573",
+          dark: "#0e0e10",
+          surface: "#151517",
+          raised: "#1c1c1f",
+          primary: "#ff8a4c",
+          accent: "#ffa070",
+          text: "#ededee",
+          muted: "#9a9aa2",
+          faint: "#6c6c74",
         },
-        // The old blue/violet scales now resolve to one mint accent so every
+        // The old blue/violet scales now resolve to one warm accent so every
         // page that still names them follows the new palette.
         accent: {
-          50: "#f0fbf5",
-          100: "#e0f6ea",
-          200: "#cdf0de",
-          300: "#b5e6cf",
-          400: "#9bd9bb",
-          500: "#6fbf98",
-          600: "#4ea37c",
-          700: "#2f7a5b",
+          50: "#fff3ec",
+          100: "#ffe2d2",
+          200: "#ffc7a8",
+          300: "#ffa878",
+          400: "#ff8a4c",
+          500: "#f2712e",
+          600: "#d65a1f",
+          700: "#a8441a",
         },
       },
       transitionTimingFunction: {

@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --foreground: #e8f5ee;
-  --background: #051a15;
-  --line: rgba(232, 245, 238, 0.09);
+  --foreground: #ededee;
+  --background: #0e0e10;
+  --line: rgba(237, 237, 238, 0.09);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -32,11 +32,11 @@ h6 {
 }
 
 ::selection {
-  background: rgba(201, 239, 220, 0.35);
+  background: rgba(255, 138, 76, 0.35);
 }
 
 :focus-visible {
-  outline: 2px solid #c9efdc;
+  outline: 2px solid #ff8a4c;
   outline-offset: 2px;
 }
 
@@ -130,13 +130,13 @@ h6 {
 .liquid-card,
 .app-frosted,
 .sticky-card {
-  background: #082820;
+  background: #151517;
   border: 1px solid var(--line);
   box-shadow: none;
 }
 
 .app-frosted-soft {
-  background: #07231c;
+  background: #121214;
   border: 1px solid var(--line);
 }
 
@@ -145,7 +145,7 @@ h6 {
   transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
 }
 .card-glow:hover {
-  border-color: rgba(232, 245, 238, 0.18);
+  border-color: rgba(237, 237, 238, 0.18);
 }
 
 .panel-tilt {
@@ -163,7 +163,7 @@ button:active:not(:disabled) {
 }
 a[class*="rounded"][class*="bg-qace-primary"]:hover,
 button[class*="rounded"][class*="bg-qace-primary"]:hover:not(:disabled) {
-  background-color: #e3f8ee;
+  background-color: #ffa070;
 }
 
 @media (prefers-reduced-motion: reduce) {
