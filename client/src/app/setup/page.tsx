@@ -209,7 +209,7 @@ export default function SetupPage() {
           )}
         </div>
 
-        <aside className="h-fit rounded-xl border border-white/10 bg-qace-surface p-5 lg:sticky lg:top-8">
+        <aside className="h-fit rounded-xl border border-white/10 bg-qace-surface p-5">
           <p className="text-sm text-qace-muted">Your session</p>
           <dl className="mt-4 divide-y divide-white/[0.08] text-sm">
             {[
