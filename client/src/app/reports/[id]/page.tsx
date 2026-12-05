@@ -39,7 +39,7 @@ export default function ReportDetailPage({ params }: { params: { id: string } })
       title={`Report ${params.id}`}
       subtitle="Comprehensive analysis of interview performance across content quality, delivery, and composure dimensions."
       actions={
-        <Link href="/session/live" className="rounded-full bg-qace-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-400">
+        <Link href="/session/live" className="rounded-lg bg-qace-primary px-5 py-2.5 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400">
           Run Another Session
         </Link>
       }

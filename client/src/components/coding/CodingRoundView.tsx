@@ -410,7 +410,7 @@ export default function CodingRoundView({
 
   if (!problem) {
     return (
-      <div className="rounded-xl border border-white/20 bg-white/5 p-8 text-center text-qace-muted">
+      <div className="rounded-xl border border-white/10 bg-white/5 p-8 text-center text-qace-muted">
         Loading problem…
       </div>
     );
@@ -427,9 +427,9 @@ export default function CodingRoundView({
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col gap-4 p-4 md:flex-row md:p-6">
       {/* ── Problem panel ── */}
-      <div className="card-glow flex w-full flex-col rounded-2xl border border-white/20 bg-white/5 p-5 md:max-w-xl md:flex-shrink-0">
+      <div className="card-glow flex w-full flex-col rounded-2xl border border-white/10 bg-white/5 p-5 md:max-w-xl md:flex-shrink-0">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-medium capitalize text-emerald-200">
+          <span className="rounded-lg bg-emerald-500/20 px-3 py-1 text-xs font-medium capitalize text-emerald-200">
             {problem.difficulty}
           </span>
           <span className="text-xs text-qace-muted">{topics}</span>
@@ -440,7 +440,7 @@ export default function CodingRoundView({
         </div>
         {Array.isArray(problem.examples) && problem.examples.length > 0 ? (
           <div className="mt-4 space-y-2">
-            <p className="text-xs font-medium uppercase tracking-wide text-qace-muted">Examples</p>
+            <p className="text-xs font-medium text-qace-muted">Examples</p>
             {(problem.examples as { input?: string; output?: string }[]).map((ex, i) => {
               const raw = ex.input ?? "";
               const outputMarker = raw.indexOf("\nOutput:");
@@ -448,7 +448,7 @@ export default function CodingRoundView({
               const outputPart = outputMarker !== -1 ? raw.slice(outputMarker + 1).trim() : (ex.output ?? "");
               return (
                 <div key={i} className="rounded-xl bg-black/30 p-3 text-xs font-mono">
-                  <p className="mb-1 font-sans text-[10px] font-semibold uppercase tracking-wider text-qace-muted">
+                  <p className="mb-1 font-sans text-[10px] font-semibold text-qace-muted">
                     Example {i + 1}
                   </p>
                   <p className="whitespace-pre-wrap text-white/80">{inputPart}</p>
@@ -470,7 +470,7 @@ export default function CodingRoundView({
           <button
             type="button"
             onClick={onClose}
-            className="mt-6 rounded-xl border border-white/20 px-4 py-2 text-sm hover:bg-white/10"
+            className="mt-6 rounded-xl border border-white/10 px-4 py-2 text-sm hover:bg-white/10"
           >
             Close coding round
           </button>
@@ -484,7 +484,7 @@ export default function CodingRoundView({
           <select
             value={lang}
             onChange={(e) => handleLangChange(Number(e.target.value))}
-            className="rounded-lg border border-white/20 bg-black/40 px-3 py-2 text-sm"
+            className="rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm"
           >
             {LANGS.map((l) => (
               <option key={l.id} value={l.id}>
@@ -504,7 +504,7 @@ export default function CodingRoundView({
             <button
               type="button"
               onClick={() => setShowHistory((v) => !v)}
-              className="rounded-xl border border-white/20 px-3 py-2 text-xs hover:bg-white/10"
+              className="rounded-xl border border-white/10 px-3 py-2 text-xs hover:bg-white/10"
             >
               History ({attempts.length})
             </button>
@@ -522,7 +522,7 @@ export default function CodingRoundView({
             type="button"
             disabled={busy}
             onClick={() => void handleSubmit()}
-            className="rounded-xl bg-gradient-to-r from-qace-accent to-qace-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="rounded-xl bg-qace-primary px-4 py-2 text-sm font-medium text-neutral-950 disabled:opacity-50"
           >
             Submit
           </button>
@@ -530,7 +530,7 @@ export default function CodingRoundView({
 
         {/* History panel */}
         {showHistory && (
-          <div className="rounded-xl border border-white/15 bg-black/40 p-3 text-xs">
+          <div className="rounded-xl border border-white/10 bg-black/40 p-3 text-xs">
             <p className="mb-2 font-semibold text-white/70">Attempt history</p>
             <div className="space-y-1">
               {attempts.map((a, i) => (
@@ -544,7 +544,7 @@ export default function CodingRoundView({
                   <button
                     type="button"
                     onClick={() => { setCode(a.code); setLang(a.lang); setShowHistory(false); }}
-                    className="ml-auto rounded px-2 py-0.5 text-[10px] border border-white/20 hover:bg-white/10"
+                    className="ml-auto rounded px-2 py-0.5 text-[10px] border border-white/10 hover:bg-white/10"
                   >
                     Restore
                   </button>
@@ -555,7 +555,7 @@ export default function CodingRoundView({
         )}
 
         {/* Monaco editor */}
-        <div className="min-h-[280px] flex-1 overflow-hidden rounded-xl border border-white/20">
+        <div className="min-h-[280px] flex-1 overflow-hidden rounded-xl border border-white/10">
           <Editor
             height="100%"
             language={LANG_MONACO[lang] ?? "python"}
@@ -609,7 +609,7 @@ export default function CodingRoundView({
         ) : null}
 
         {/* Console tabs */}
-        <div className="rounded-xl border border-white/15 bg-black/50">
+        <div className="rounded-xl border border-white/10 bg-black/50">
           <div className="flex border-b border-white/10">
             <button
               type="button"
@@ -637,7 +637,7 @@ export default function CodingRoundView({
                 onChange={(e) => setCustomInput(e.target.value)}
                 placeholder="Enter custom stdin…"
                 rows={3}
-                className="w-full rounded-lg bg-black/40 border border-white/15 p-2 font-mono text-xs text-white resize-none focus:outline-none"
+                className="w-full rounded-lg bg-black/40 border border-white/10 p-2 font-mono text-xs text-white resize-none focus:outline-none"
               />
               <button
                 type="button"

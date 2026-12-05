@@ -32,7 +32,7 @@ export default function BackButton({
       type="button"
       onClick={handleClick}
       aria-label="Go back"
-      className={`inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/90 transition hover:border-white/40 hover:bg-white/10 active:scale-95 ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-qace-muted transition-colors hover:bg-white/[0.05] hover:text-white ${className}`}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

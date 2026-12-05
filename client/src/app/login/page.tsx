@@ -134,7 +134,7 @@ function LoginForm() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             required
-            className="w-full rounded-lg border border-white/15 bg-black/20 px-3 py-2 text-sm outline-none transition focus:border-qace-accent"
+            className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none transition focus:border-qace-accent"
           />
         </div>
         <div>
@@ -150,13 +150,13 @@ function LoginForm() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             required
-            className="w-full rounded-lg border border-white/15 bg-black/20 px-3 py-2 text-sm outline-none transition focus:border-qace-accent"
+            className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none transition focus:border-qace-accent"
           />
         </div>
         {error && error !== "email_not_confirmed" ? (
           <p className="text-sm text-red-300">{error}</p>
         ) : null}
-        <button type="submit" disabled={loading} className="w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:opacity-60">
+        <button type="submit" disabled={loading} className="w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400 disabled:opacity-60">
           {loading ? "Signing in..." : "Sign In"}
         </button>
       </form>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import BrandLogo from "@/components/BrandLogo";
+import Logo from "@/components/Logo";
 
 type FooterProps = {
   variant?: "app" | "marketing";
@@ -9,90 +9,54 @@ type FooterProps = {
 
 const productLinks = [
   { label: "Setup", href: "/setup" },
-  { label: "Live Session", href: "/session/lobby" },
+  { label: "Live session", href: "/session/lobby" },
   { label: "Practice", href: "/practice" },
   { label: "Reports", href: "/reports" },
 ];
 
 const supportLinks = [
   { label: "About", href: "/about" },
-  { label: "Help Center", href: "/help" },
+  { label: "Help center", href: "/help" },
   { label: "Settings", href: "/settings" },
 ];
 
 export default function Footer({ variant = "app" }: FooterProps) {
   const year = new Date().getFullYear();
+  const wide = variant === "marketing";
 
   return (
-    <footer
-      className={`relative z-10 mt-16 mb-6 rounded-2xl border border-white/10 bg-black/20 backdrop-blur-md ${
-        variant === "marketing" ? "" : "mx-auto w-full max-w-[92rem]"
-      }`}
-    >
-      <div
-        className={`mx-auto w-full px-4 py-8 sm:px-6 md:px-8 ${
-          variant === "marketing" ? "max-w-6xl" : "max-w-[92rem]"
-        }`}
-      >
-        <div className="grid gap-8 md:grid-cols-3 md:gap-6">
+    <footer className="relative z-10 mt-16 border-t border-white/[0.08]">
+      <div className={`mx-auto w-full px-4 py-10 sm:px-6 ${wide ? "max-w-6xl md:px-8" : "max-w-[1280px] lg:px-10"}`}>
+        <div className="grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <Link href="/" className="inline-flex items-center gap-2">
-              <BrandLogo className="h-7 w-auto text-white" />
-              <span className="text-lg font-semibold tracking-tight text-white">
-                Q&A<span className="text-sky-400">ce</span>
-              </span>
-            </Link>
+            <Logo />
             <p className="mt-3 max-w-xs text-sm text-qace-muted">
-              AI-powered interview preparation with multimodal feedback,
-              progress tracking, and realistic mock sessions.
+              Mock interviews with an AI interviewer, scored on content, delivery and composure.
             </p>
           </div>
 
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
-              Product
-            </h4>
-            <ul className="mt-3 space-y-2 text-sm text-qace-muted">
-              {productLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="transition hover:text-white"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
-              Support
-            </h4>
-            <ul className="mt-3 space-y-2 text-sm text-qace-muted">
-              {supportLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="transition hover:text-white"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {[
+            { title: "Product", links: productLinks },
+            { title: "Support", links: supportLinks },
+          ].map((col) => (
+            <div key={col.title}>
+              <h4 className="text-sm text-white">{col.title}</h4>
+              <ul className="mt-3 space-y-2 text-sm text-qace-muted">
+                {col.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="transition-colors hover:text-white">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-5 text-xs text-qace-muted sm:flex-row">
-          <p>
-            &copy; {year} Q&amp;Ace. All rights reserved.
-          </p>
-          <p className="text-center sm:text-right">
-            Built as a Final Year Project &middot;{" "}
-            <span className="text-white/70">Q&amp;Ace Team</span>
-          </p>
+        <div className="mt-10 flex flex-col justify-between gap-2 border-t border-white/[0.08] pt-5 text-xs text-qace-faint sm:flex-row">
+          <p>&copy; {year} Q&amp;Ace</p>
+          <p>Final year project</p>
         </div>
       </div>
     </footer>

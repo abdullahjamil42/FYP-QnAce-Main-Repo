@@ -87,7 +87,7 @@ function drawLandmarks(
   canvasHeight: number
 ) {
   ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-  ctx.fillStyle = "rgba(99, 102, 241, 0.6)"; // qace-primary with alpha
+  ctx.fillStyle = "rgba(255, 138, 76, 0.7)"; // qace-primary with alpha
 
   for (const lm of landmarks) {
     const x = lm.x * canvasWidth;

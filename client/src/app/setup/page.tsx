@@ -1,5 +1,6 @@
 "use client";
 
+import Glyph from "@/components/Glyph";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -71,7 +72,7 @@ export default function SetupPage() {
         roundType === "verbal" ? (
           <Link
             href="/session/lobby"
-            className="rounded-full bg-qace-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-400"
+            className="rounded-lg bg-qace-primary px-5 py-2.5 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400"
           >
             Continue to Lobby
           </Link>
@@ -79,7 +80,7 @@ export default function SetupPage() {
           <button
             onClick={handleStartCoding}
             disabled={startingCoding}
-            className="rounded-full bg-amber-500 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-amber-400 disabled:opacity-50"
+            className="rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-amber-400 disabled:opacity-50"
           >
             {startingCoding ? "Loading..." : "Start Coding"}
           </button>
@@ -87,7 +88,7 @@ export default function SetupPage() {
       }
     >
       {/* Single unified glass container — same design as NotesChatWidget */}
-      <div className="card-glow animate-fade-up overflow-hidden rounded-2xl border border-white/20 bg-white/5 shadow-xl shadow-black/40 backdrop-blur-md">
+      <div className="card-glow animate-fade-up overflow-hidden rounded-2xl border border-white/10 bg-white/5  ">
 
         {/* Job Role */}
         <div className="border-b border-white/10 px-5 py-5">
@@ -101,11 +102,11 @@ export default function SetupPage() {
                 className={`rounded-xl border p-4 text-left transition ${
                   jobRole === role.id
                     ? "border-qace-accent bg-qace-accent/10"
-                    : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10"
+                    : "border-white/10 bg-white/5 hover:border-white/10 hover:bg-white/10"
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl">{role.icon}</span>
+                  <Glyph name={role.icon} />
                   {jobRole === role.id && <Badge tone="success">Selected</Badge>}
                 </div>
                 <h3 className="mt-2 text-sm font-semibold">{role.title}</h3>
@@ -127,12 +128,12 @@ export default function SetupPage() {
                 className={`rounded-xl border p-4 text-left transition ${
                   roundType === rt.id
                     ? "border-qace-accent bg-qace-accent/10"
-                    : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10"
+                    : "border-white/10 bg-white/5 hover:border-white/10 hover:bg-white/10"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-2xl">{rt.icon}</span>
+                    <Glyph name={rt.icon} />
                     <h3 className="text-lg font-semibold">{rt.title}</h3>
                   </div>
                   {roundType === rt.id && <Badge tone="success">Selected</Badge>}
@@ -156,7 +157,7 @@ export default function SetupPage() {
                   className={`rounded-xl border p-4 text-left transition ${
                     interviewType === type.id
                       ? "border-qace-accent bg-qace-accent/10"
-                      : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10"
+                      : "border-white/10 bg-white/5 hover:border-white/10 hover:bg-white/10"
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -188,12 +189,12 @@ export default function SetupPage() {
                   className={`rounded-xl border p-4 text-left transition ${
                     codingDifficulty === d.id
                       ? "border-qace-accent bg-qace-accent/10"
-                      : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10"
+                      : "border-white/10 bg-white/5 hover:border-white/10 hover:bg-white/10"
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="text-2xl">{d.icon}</span>
+                      <Glyph name={d.icon} />
                       <h3 className="text-lg font-semibold">{d.title}</h3>
                     </div>
                     {codingDifficulty === d.id && <Badge tone="success">Selected</Badge>}
@@ -207,7 +208,7 @@ export default function SetupPage() {
 
         {/* Session Preview */}
         <div className="px-5 py-5">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-qace-muted">Session Preview</p>
+          <p className="mb-3 text-xs font-semibold text-qace-muted">Session Preview</p>
           <div className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
             <div>
               <p className="text-xs text-qace-muted">Role</p>

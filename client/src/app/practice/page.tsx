@@ -53,7 +53,7 @@ const mdComponents: Components = {
       );
     }
     return (
-      <code className="bg-blue-50 text-blue-800 px-1.5 py-0.5 rounded text-sm font-mono border border-blue-100" {...props}>
+      <code className="bg-accent-50 text-accent-700 px-1.5 py-0.5 rounded text-sm font-mono border border-accent-100" {...props}>
         {children}
       </code>
     );
@@ -67,7 +67,7 @@ const mdComponents: Components = {
       ? "bg-amber-50 border-amber-400"
       : isTip
       ? "bg-green-50 border-green-400"
-      : "bg-blue-50 border-blue-400";
+      : "bg-accent-50 border-accent-400";
     return (
       <div className={`my-4 rounded-xl border-l-4 px-5 py-3 ${bg} not-prose`}>
         <p className="text-sm leading-relaxed text-gray-800">{children}</p>
@@ -77,7 +77,7 @@ const mdComponents: Components = {
   // Large section heading (## → h2)
   h2({ children }) {
     return (
-      <h2 className="flex items-center gap-2 text-xl font-bold text-indigo-700 mt-8 mb-3 pb-2 border-b-2 border-indigo-100 not-prose">
+      <h2 className="flex items-center gap-2 text-xl font-semibold text-accent-700 mt-8 mb-3 pb-2 border-b-2 border-accent-100 not-prose">
         {children}
       </h2>
     );
@@ -85,7 +85,7 @@ const mdComponents: Components = {
   // Sub-heading (### → h3)
   h3({ children }) {
     return (
-      <h3 className="text-base font-bold text-gray-800 mt-5 mb-2 not-prose">
+      <h3 className="text-base font-semibold text-gray-800 mt-5 mb-2 not-prose">
         {children}
       </h3>
     );
@@ -412,18 +412,18 @@ export default function PracticePage() {
       title="Prepare and Practice"
       subtitle="Pick a topic, Access Notes, attempt MCQs, and track your learning progress feedback."
       actions={
-        <Link href="/session/live" className="rounded-full border border-gray-700/50 bg-blue-600 backdrop-blur-sm px-5 py-2.5 text-sm font-semibold text-gray-300 transition hover:bg-gray-700/60 hover:text-white">
+        <Link href="/session/live" className="rounded-lg border border-gray-700/50 bg-accent-600  px-5 py-2.5 text-sm font-semibold text-gray-300 transition hover:bg-gray-700/60 hover:text-neutral-950">
           Start Full Mock
         </Link>
       }
     >
       <div className="flex justify-center mb-6">
-        <div className="bg-gray-800/60 backdrop-blur-sm border border-gray-700/50 rounded-full p-1 flex gap-1">
+        <div className="bg-gray-800/60  border border-gray-700/50 rounded-full p-1 flex gap-1">
           <button
             onClick={() => setMode("study")}
-            className={`px-6 py-2 rounded-full text-sm font-semibold transition-all ${
+            className={`px-6 py-2 rounded-lg text-sm font-semibold transition-all ${
               mode === "study"
-                ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
+                ? "bg-accent-600 text-neutral-950 "
                 : "text-gray-400 hover:text-gray-200 hover:bg-gray-700/60"
             }`}
           >
@@ -431,9 +431,9 @@ export default function PracticePage() {
           </button>
           <button
             onClick={() => setMode("quiz")}
-            className={`px-6 py-2 rounded-full text-sm font-semibold transition-all ${
+            className={`px-6 py-2 rounded-lg text-sm font-semibold transition-all ${
               mode === "quiz"
-                ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
+                ? "bg-accent-600 text-neutral-950 "
                 : "text-gray-400 hover:text-gray-200 hover:bg-gray-700/60"
             }`}
           >
@@ -456,7 +456,7 @@ export default function PracticePage() {
                 <div className="mt-4 grid gap-2 md:grid-cols-2 lg:grid-cols-3">
                   <button
                     onClick={() => openTopicConfig(MIXED_TOPIC_ID)}
-                    className="rounded-lg border border-sky-300/40 bg-sky-500/10 px-3 py-2 text-left transition hover:bg-sky-500/20"
+                    className="rounded-lg border border-accent-300/40 bg-accent-500/10 px-3 py-2 text-left transition hover:bg-accent-500/20"
                   >
                     <p className="text-sm font-semibold text-white">Mix (All Topics)</p>
                     <p className="text-xs text-qace-muted">Balanced random mix from all topics</p>
@@ -506,7 +506,7 @@ export default function PracticePage() {
                     value={subtopicSearch}
                     onChange={(event) => setSubtopicSearch(event.target.value)}
                     placeholder="Search topics..."
-                    className="mt-3 w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-qace-muted outline-none focus:border-sky-300"
+                    className="mt-3 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-qace-muted outline-none focus:border-accent-300"
                   />
                 ) : null}
                 <div className="mt-3 grid gap-2 md:grid-cols-2 lg:grid-cols-3">
@@ -514,7 +514,7 @@ export default function PracticePage() {
                     onClick={() => setSelectedSubtopic("All Topics")}
                     className={`rounded-lg border px-3 py-2 text-left text-sm transition ${
                       selectedSubtopic === "All Topics"
-                        ? "border-sky-300 bg-sky-500/20 text-white"
+                        ? "border-accent-300 bg-accent-500/20 text-white"
                         : "border-white/10 bg-white/5 text-qace-muted hover:bg-white/10 hover:text-white"
                     }`}
                   >
@@ -529,7 +529,7 @@ export default function PracticePage() {
                       onClick={() => setSelectedSubtopic(title)}
                       className={`rounded-lg border px-3 py-2 text-left text-sm transition ${
                         selectedSubtopic === title
-                          ? "border-sky-300 bg-sky-500/20 text-white"
+                          ? "border-accent-300 bg-accent-500/20 text-white"
                           : "border-white/10 bg-white/5 text-qace-muted hover:bg-white/10 hover:text-white"
                       }`}
                     >
@@ -550,7 +550,7 @@ export default function PracticePage() {
                         onClick={() => setSelectedQuestionCount(count)}
                         className={`rounded-lg border px-3 py-3 text-center text-sm transition ${
                           active
-                            ? "border-sky-300 bg-sky-500/20 text-white"
+                            ? "border-accent-300 bg-accent-500/20 text-white"
                             : "border-white/10 bg-white/5 text-qace-muted hover:bg-white/10 hover:text-white"
                         }`}
                       >
@@ -579,7 +579,7 @@ export default function PracticePage() {
                       onClick={() => setSelectedDifficulty(level)}
                       className={`rounded-lg border px-3 py-3 text-left text-sm transition ${
                         selectedDifficulty === level
-                          ? "border-sky-300 bg-sky-500/20 text-white"
+                          ? "border-accent-300 bg-accent-500/20 text-white"
                           : "border-white/10 bg-white/5 text-qace-muted hover:bg-white/10 hover:text-white"
                       }`}
                     >
@@ -596,7 +596,7 @@ export default function PracticePage() {
                     onClick={() => setSelectedAnswerMode("each")}
                     className={`rounded-lg border px-3 py-3 text-left text-sm transition ${
                       selectedAnswerMode === "each"
-                        ? "border-sky-300 bg-sky-500/20 text-white"
+                        ? "border-accent-300 bg-accent-500/20 text-white"
                         : "border-white/10 bg-white/5 text-qace-muted hover:bg-white/10 hover:text-white"
                     }`}
                   >
@@ -607,7 +607,7 @@ export default function PracticePage() {
                     onClick={() => setSelectedAnswerMode("end")}
                     className={`rounded-lg border px-3 py-3 text-left text-sm transition ${
                       selectedAnswerMode === "end"
-                        ? "border-sky-300 bg-sky-500/20 text-white"
+                        ? "border-accent-300 bg-accent-500/20 text-white"
                         : "border-white/10 bg-white/5 text-qace-muted hover:bg-white/10 hover:text-white"
                     }`}
                   >
@@ -624,7 +624,7 @@ export default function PracticePage() {
                     onClick={() => setSelectedTimeMode("per-question")}
                     className={`rounded-lg border px-3 py-3 text-left text-sm transition ${
                       selectedTimeMode === "per-question"
-                        ? "border-sky-300 bg-sky-500/20 text-white"
+                        ? "border-accent-300 bg-accent-500/20 text-white"
                         : "border-white/10 bg-white/5 text-qace-muted hover:bg-white/10 hover:text-white"
                     }`}
                   >
@@ -635,7 +635,7 @@ export default function PracticePage() {
                     onClick={() => setSelectedTimeMode("total")}
                     className={`rounded-lg border px-3 py-3 text-left text-sm transition ${
                       selectedTimeMode === "total"
-                        ? "border-sky-300 bg-sky-500/20 text-white"
+                        ? "border-accent-300 bg-accent-500/20 text-white"
                         : "border-white/10 bg-white/5 text-qace-muted hover:bg-white/10 hover:text-white"
                     }`}
                   >
@@ -646,7 +646,7 @@ export default function PracticePage() {
                     onClick={() => setSelectedTimeMode("unlimited")}
                     className={`rounded-lg border px-3 py-3 text-left text-sm transition ${
                       selectedTimeMode === "unlimited"
-                        ? "border-sky-300 bg-sky-500/20 text-white"
+                        ? "border-accent-300 bg-accent-500/20 text-white"
                         : "border-white/10 bg-white/5 text-qace-muted hover:bg-white/10 hover:text-white"
                     }`}
                   >
@@ -658,12 +658,12 @@ export default function PracticePage() {
 
               <section className="mt-6 rounded-xl border border-white/10 bg-white/5 p-4">
                 <div className="flex flex-wrap gap-2 text-xs text-qace-muted">
-                  <span className="rounded-full border border-white/15 px-2 py-1">{selectedCatalogTopic.title}</span>
-                  <span className="rounded-full border border-white/15 px-2 py-1">{selectedSubtopic}</span>
-                  <span className="rounded-full border border-white/15 px-2 py-1">{selectedDifficulty}</span>
-                  <span className="rounded-full border border-white/15 px-2 py-1">{selectedQuestionCount} questions</span>
-                  <span className="rounded-full border border-white/15 px-2 py-1">{selectedAnswerMode === "end" ? "Review at end" : "Review each"}</span>
-                  <span className="rounded-full border border-white/15 px-2 py-1">{selectedTimeMode === "unlimited" ? "Unlimited time" : selectedTimeMode}</span>
+                  <span className="rounded-lg border border-white/10 px-2 py-1">{selectedCatalogTopic.title}</span>
+                  <span className="rounded-lg border border-white/10 px-2 py-1">{selectedSubtopic}</span>
+                  <span className="rounded-lg border border-white/10 px-2 py-1">{selectedDifficulty}</span>
+                  <span className="rounded-lg border border-white/10 px-2 py-1">{selectedQuestionCount} questions</span>
+                  <span className="rounded-lg border border-white/10 px-2 py-1">{selectedAnswerMode === "end" ? "Review at end" : "Review each"}</span>
+                  <span className="rounded-lg border border-white/10 px-2 py-1">{selectedTimeMode === "unlimited" ? "Unlimited time" : selectedTimeMode}</span>
                 </div>
                 <button
                   onClick={async () => {
@@ -695,7 +695,7 @@ export default function PracticePage() {
                     setStartedAt(new Date().toISOString());
                     setQuizConfigNotice("");
                   }}
-                  className="mt-4 w-full rounded-lg bg-qace-primary px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-400"
+                  className="mt-4 w-full rounded-lg bg-qace-primary px-4 py-3 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400"
                 >
                   Start Quiz
                 </button>
@@ -711,7 +711,7 @@ export default function PracticePage() {
       {mode === "study" ? (
         <div className="flex flex-col" style={{ minHeight: "70vh" }}>
           {/* Folder (topic) pill bar */}
-          <div className="bg-gray-800/60 backdrop-blur-sm border border-gray-700/40 rounded-2xl px-4 py-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 mb-4">
+          <div className="bg-gray-800/60  border border-gray-700/40 rounded-2xl px-4 py-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 mb-4">
             {bucketTopicsLoading
               ? [...Array(10)].map((_, i) => <div key={i} className="h-9 bg-gray-700 rounded-lg animate-pulse" />)
               : bucketTopics.length === 0
@@ -722,7 +722,7 @@ export default function PracticePage() {
                     onClick={() => void handleSelectFolder(t.folder)}
                     className={`h-9 rounded-lg text-xs font-medium text-center transition-all px-2 leading-tight ${
                       selectedFolder === t.folder
-                        ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
+                        ? "bg-accent-600 text-neutral-950 "
                         : "text-gray-400 hover:text-gray-200 hover:bg-gray-700/60 bg-gray-700/30"
                     }`}
                   >{t.label}</button>
@@ -732,15 +732,15 @@ export default function PracticePage() {
           {/* Sidebar + content */}
           {folderFilesLoading ? (
             <div className="flex justify-center items-center h-64">
-              <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+              <div className="w-10 h-10 border-4 border-accent-500 border-t-transparent rounded-full animate-spin" />
             </div>
           ) : folderFiles.length > 0 ? (
             <div className="flex flex-col md:flex-row gap-4 items-start flex-1 min-h-0">
               {/* Sub-topic sidebar — each file in the folder */}
               <div className="w-full md:w-56 md:shrink-0 md:sticky md:top-4">
-                <div className="bg-gray-800/60 backdrop-blur-sm border border-gray-700/40 rounded-2xl overflow-hidden">
+                <div className="bg-gray-800/60  border border-gray-700/40 rounded-2xl overflow-hidden">
                   <div className="px-4 py-3 border-b border-gray-700/50">
-                    <h3 className="text-gray-300 font-semibold text-xs uppercase tracking-widest">Sub-Topics</h3>
+                    <h3 className="text-gray-300 font-semibold text-xs ">Sub-Topics</h3>
                   </div>
                   <nav className="py-1 flex flex-row flex-wrap md:flex-col gap-1 md:gap-0 p-2 md:p-0">
                     {folderFiles.map((f, idx) => (
@@ -749,7 +749,7 @@ export default function PracticePage() {
                         onClick={() => void handleSelectStudyTopic(f.path)}
                         className={`md:w-full text-left px-3 md:px-4 py-1.5 md:py-2.5 text-xs md:text-sm rounded-lg md:rounded-none transition-all md:border-l-2 ${
                           selectedStudyTopic === f.path
-                            ? "bg-blue-600/30 text-blue-400 font-semibold md:border-blue-500"
+                            ? "bg-accent-600/30 text-accent-400 font-semibold md:border-accent-500"
                             : "text-gray-400 hover:text-gray-200 hover:bg-gray-700/40 md:border-transparent"
                         }`}
                       >
@@ -764,12 +764,12 @@ export default function PracticePage() {
               <div className="flex-1 min-w-0 flex flex-col gap-4">
                 {selectedStudyTopic && loadingNotes[selectedStudyTopic] ? (
                   <div className="flex justify-center items-center h-64">
-                    <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                    <div className="w-10 h-10 border-4 border-accent-500 border-t-transparent rounded-full animate-spin" />
                   </div>
                 ) : selectedStudyTopic && notes[selectedStudyTopic] ? (
                   <>
                     <div className="bg-white text-gray-900 rounded-2xl shadow-2xl px-4 py-5 sm:px-8 sm:py-7">
-                      <h2 className="text-2xl font-extrabold text-blue-700 mb-6 pb-3 border-b-2 border-blue-100 tracking-tight">
+                      <h2 className="text-2xl font-extrabold text-accent-700 mb-6 pb-3 border-b-2 border-accent-100 tracking-tight">
                         {folderFiles.find((f) => f.path === selectedStudyTopic)?.label ?? ""}
                       </h2>
                       <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
@@ -784,7 +784,7 @@ export default function PracticePage() {
                           const idx = folderFiles.findIndex((f) => f.path === selectedStudyTopic);
                           if (idx > 0) void handleSelectStudyTopic(folderFiles[idx - 1].path);
                         }}
-                        className="px-4 py-2 rounded-full bg-gray-800/60 border border-gray-700/40 text-gray-300 text-sm font-medium disabled:opacity-30 hover:bg-gray-700/60 transition-all"
+                        className="px-4 py-2 rounded-lg bg-gray-800/60 border border-gray-700/40 text-gray-300 text-sm font-medium disabled:opacity-30 hover:bg-gray-700/60 transition-all"
                       >
                         ← Previous
                       </button>
@@ -797,7 +797,7 @@ export default function PracticePage() {
                           const idx = folderFiles.findIndex((f) => f.path === selectedStudyTopic);
                           if (idx < folderFiles.length - 1) void handleSelectStudyTopic(folderFiles[idx + 1].path);
                         }}
-                        className="px-4 py-2 rounded-full bg-gray-800/60 border border-gray-700/40 text-gray-300 text-sm font-medium disabled:opacity-30 hover:bg-gray-700/60 transition-all"
+                        className="px-4 py-2 rounded-lg bg-gray-800/60 border border-gray-700/40 text-gray-300 text-sm font-medium disabled:opacity-30 hover:bg-gray-700/60 transition-all"
                       >
                         Next →
                       </button>
@@ -836,7 +836,7 @@ export default function PracticePage() {
                     onClick={() => selectAnswer(currentQuestion.id, option.id)}
                     className={`w-full rounded-lg border px-4 py-3 text-left text-sm transition ${
                       active
-                        ? "border-sky-300 bg-sky-500/20 text-white"
+                        ? "border-accent-300 bg-accent-500/20 text-white"
                         : "border-white/10 bg-white/5 text-qace-muted hover:bg-white/10 hover:text-white"
                     }`}
                   >
@@ -871,7 +871,7 @@ export default function PracticePage() {
               <button
                 onClick={nextOrFinish}
                 disabled={!selectedOptionId}
-                className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {currentIndex >= questions.length - 1 ? "Finish Quiz" : "Next Question"}
               </button>
@@ -885,7 +885,7 @@ export default function PracticePage() {
           </GlassCard>
 
           <GlassCard className="animate-fade-up-delayed">
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-qace-muted">Session Progress</h3>
+            <h3 className="text-sm font-semibold text-qace-muted">Session Progress</h3>
             <div className="mt-4 space-y-4">
               <ProgressRow
                 label="Completion"
@@ -900,7 +900,7 @@ export default function PracticePage() {
       {mode === "quiz" && quizState === "completed" && lastAttempt ? (
         <section className="grid gap-4 lg:grid-cols-[2fr_1fr]">
           <GlassCard className="animate-fade-up">
-            <p className="text-xs uppercase tracking-wide text-qace-muted">Quiz Complete</p>
+            <p className="text-xs text-qace-muted">Quiz Complete</p>
             <h2 className="mt-2 text-2xl font-semibold">Score: {lastAttempt.score_percent.toFixed(0)}%</h2>
             <p className="mt-2 text-sm text-qace-muted">
               Correct answers: {lastAttempt.correct_answers}/{lastAttempt.total_questions}
@@ -921,7 +921,7 @@ export default function PracticePage() {
 
                 return (
                   <div key={question.id} className="rounded-xl border border-white/10 bg-white/5 p-4">
-                    <p className="text-xs uppercase tracking-wide text-qace-muted">Question {index + 1}</p>
+                    <p className="text-xs text-qace-muted">Question {index + 1}</p>
                     <p className="mt-1 text-sm font-semibold text-white">{cleanQuestionPrompt(question.prompt)}</p>
 
                     <div className="mt-3 space-y-2">
@@ -954,7 +954,7 @@ export default function PracticePage() {
                     </p>
                     {!isCorrect && question.explanation ? (
                       <div className="mt-3 rounded-lg border border-emerald-300/30 bg-emerald-500/10 px-3 py-2">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-200">Why this is the right answer</p>
+                        <p className="text-xs font-semibold text-emerald-200">Why this is the right answer</p>
                         <p className="mt-1 text-sm text-emerald-100">{question.explanation}</p>
                       </div>
                     ) : null}
@@ -966,7 +966,7 @@ export default function PracticePage() {
             <div className="mt-5 flex flex-wrap gap-3">
               <button
                 onClick={retakeTopic}
-                className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-400"
+                className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400"
               >
                 Retake Topic
               </button>
@@ -980,14 +980,14 @@ export default function PracticePage() {
           </GlassCard>
 
           <GlassCard className="animate-fade-up-delayed">
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-qace-muted">Recent Attempts</h3>
+            <h3 className="text-sm font-semibold text-qace-muted">Recent Attempts</h3>
             <div className="mt-3 space-y-2">
               {recentAttempts.length === 0 ? (
                 <p className="text-sm text-qace-muted">No attempts yet.</p>
               ) : (
                 recentAttempts.map((attempt) => (
                   <div key={attempt.id} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-                    <p className="text-xs uppercase tracking-wide text-qace-muted">{attempt.topic_id}</p>
+                    <p className="text-xs text-qace-muted">{attempt.topic_id}</p>
                     <p className="text-sm font-semibold text-white">{attempt.score_percent.toFixed(0)}%</p>
                   </div>
                 ))

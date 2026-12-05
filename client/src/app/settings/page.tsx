@@ -119,7 +119,7 @@ function CvSection({ user }: { user: User | null }) {
             href={existingCvUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white transition hover:bg-white/10"
+            className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-white transition hover:bg-white/10"
           >
             View
           </a>
@@ -136,7 +136,7 @@ function CvSection({ user }: { user: User | null }) {
           className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-5 text-sm transition ${
             cvFile
               ? "border-emerald-500/60 bg-emerald-500/10 text-emerald-300"
-              : "border-white/20 bg-black/20 text-qace-muted hover:border-qace-accent/60 hover:text-white"
+              : "border-white/10 bg-black/20 text-qace-muted hover:border-qace-accent/60 hover:text-white"
           }`}
         >
           {cvFile ? (
@@ -168,7 +168,7 @@ function CvSection({ user }: { user: User | null }) {
           <button
             onClick={handleUpload}
             disabled={uploading}
-            className="mt-3 w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:opacity-60"
+            className="mt-3 w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400 disabled:opacity-60"
           >
             {uploading ? "Uploading..." : existingCvUrl ? "Replace CV" : "Upload CV"}
           </button>
@@ -202,7 +202,7 @@ export default function SettingsPage() {
       title="Profile & Preferences"
       subtitle="Personalize your interview prep defaults, feedback behavior, and privacy controls."
     >
-      <div className="card-glow animate-fade-up overflow-hidden rounded-2xl border border-white/20 bg-white/5 shadow-xl shadow-black/40 backdrop-blur-md">
+      <div className="card-glow animate-fade-up overflow-hidden rounded-2xl border border-white/10 bg-white/5  ">
 
         {/* CV Section */}
         <div className="border-b border-white/10">

@@ -108,8 +108,8 @@ export default function SessionLobbyPage() {
       actions={
         <Link
           href="/session/live"
-          className={`rounded-full px-5 py-2.5 text-sm font-semibold text-white transition ${allReady
-              ? "bg-qace-primary hover:bg-indigo-400"
+          className={`rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition ${allReady
+              ? "bg-qace-primary hover:bg-accent-400"
               : "pointer-events-none bg-slate-600 opacity-50"
             }`}
         >
@@ -117,7 +117,7 @@ export default function SessionLobbyPage() {
         </Link>
       }
     >
-      <div className="card-glow animate-fade-up overflow-hidden rounded-2xl border border-white/20 bg-white/5 shadow-xl shadow-black/40 backdrop-blur-md">
+      <div className="card-glow animate-fade-up overflow-hidden rounded-2xl border border-white/10 bg-white/5  ">
 
         {/* Device Readiness */}
         <div className="border-b border-white/10 px-5 py-5">
@@ -143,7 +143,7 @@ export default function SessionLobbyPage() {
           </div>
 
           <div className="card-glow mt-5 rounded-xl border border-white/10 bg-black/20 p-3 text-sm">
-            <p className="text-xs uppercase tracking-wide text-qace-muted">Interview Configuration</p>
+            <p className="text-xs text-qace-muted">Interview Configuration</p>
             <p className="mt-2 text-qace-muted">Role: <span className="text-white">{roleName}</span></p>
             <p className="text-qace-muted">Format: <span className="text-white">{typeName}</span></p>
             <p className="text-qace-muted">

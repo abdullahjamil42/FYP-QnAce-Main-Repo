@@ -136,7 +136,7 @@ export default function SignupPage() {
             value={fullName}
             onChange={(event) => setFullName(event.target.value)}
             required
-            className="w-full rounded-lg border border-white/15 bg-black/20 px-3 py-2 text-sm outline-none transition focus:border-qace-accent"
+            className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none transition focus:border-qace-accent"
           />
         </div>
         <div>
@@ -147,7 +147,7 @@ export default function SignupPage() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             required
-            className="w-full rounded-lg border border-white/15 bg-black/20 px-3 py-2 text-sm outline-none transition focus:border-qace-accent"
+            className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none transition focus:border-qace-accent"
           />
         </div>
         <div>
@@ -159,7 +159,7 @@ export default function SignupPage() {
             onChange={(event) => setPassword(event.target.value)}
             minLength={8}
             required
-            className="w-full rounded-lg border border-white/15 bg-black/20 px-3 py-2 text-sm outline-none transition focus:border-qace-accent"
+            className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm outline-none transition focus:border-qace-accent"
           />
         </div>
 
@@ -173,7 +173,7 @@ export default function SignupPage() {
             className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-5 text-sm transition ${
               cvFile
                 ? "border-emerald-500/60 bg-emerald-500/10 text-emerald-300"
-                : "border-white/20 bg-black/20 text-qace-muted hover:border-qace-accent/60 hover:text-white"
+                : "border-white/10 bg-black/20 text-qace-muted hover:border-qace-accent/60 hover:text-white"
             }`}
           >
             {cvFile ? (
@@ -207,7 +207,7 @@ export default function SignupPage() {
         <button
           type="submit"
           disabled={loading || !cvFile}
-          className="w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:opacity-60"
+          className="w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400 disabled:opacity-60"
         >
           {loading ? "Creating account..." : "Create Account"}
         </button>

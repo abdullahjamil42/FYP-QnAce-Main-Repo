@@ -65,7 +65,7 @@ export default function AboutPage() {
       subtitle="Q&Ace is an AI-powered interview preparation platform built to make high-quality mock interviews accessible to every candidate, on every device, at any hour."
     >
       {/* Story */}
-      <section className="card-glow animate-fade-up mb-6 rounded-2xl border border-white/20 bg-white/5 p-5 shadow-xl shadow-black/30 backdrop-blur-md sm:p-7">
+      <section className="card-glow animate-fade-up mb-6 rounded-2xl border border-white/10 bg-white/5 p-5   sm:p-7">
         <h2 className="text-xl font-semibold text-white sm:text-2xl">Why we built it</h2>
         <p className="mt-3 text-sm text-qace-muted sm:text-base">
           Interview preparation is broken. Coaching sessions are expensive, peer
@@ -86,7 +86,7 @@ export default function AboutPage() {
         {pillars.map((p) => (
           <article
             key={p.title}
-            className="card-glow rounded-2xl border border-white/20 bg-white/5 p-5 backdrop-blur-md"
+            className="card-glow rounded-2xl border border-white/10 bg-white/5 p-5 "
           >
             <h3 className="text-base font-semibold text-white sm:text-lg">{p.title}</h3>
             <p className="mt-2 text-sm text-qace-muted">{p.text}</p>
@@ -101,7 +101,7 @@ export default function AboutPage() {
           {features.map((f) => (
             <article
               key={f.title}
-              className="card-glow rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-md"
+              className="card-glow rounded-2xl border border-white/10 bg-white/5 p-5 "
             >
               <h3 className="text-base font-semibold text-white sm:text-lg">{f.title}</h3>
               <p className="mt-2 text-sm text-qace-muted">{f.text}</p>
@@ -113,11 +113,11 @@ export default function AboutPage() {
       {/* Tech */}
       <section className="animate-fade-up-delayed-2 mb-6">
         <h2 className="mb-3 text-xl font-semibold text-white sm:text-2xl">Built with</h2>
-        <div className="card-glow rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-md sm:p-6">
+        <div className="card-glow rounded-2xl border border-white/10 bg-white/5 p-5  sm:p-6">
           <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
             {techStack.map((t) => (
               <div key={t.label} className="flex flex-col gap-0.5 border-b border-white/10 pb-2 last:border-b-0 sm:border-b-0 sm:pb-0">
-                <dt className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">
+                <dt className="text-xs font-semibold text-white/60">
                   {t.label}
                 </dt>
                 <dd className="text-sm text-white">{t.value}</dd>
@@ -134,9 +134,9 @@ export default function AboutPage() {
           {team.map((member) => (
             <article
               key={member.role}
-              className="card-glow rounded-2xl border border-white/15 bg-white/5 p-4 text-center backdrop-blur-md"
+              className="card-glow rounded-2xl border border-white/10 bg-white/5 p-4 text-center "
             >
-              <p className="text-xs uppercase tracking-[0.18em] text-white/60">
+              <p className="text-xs text-white/60">
                 {member.role}
               </p>
               <p className="mt-1 text-sm font-semibold text-white">{member.name}</p>
@@ -149,8 +149,8 @@ export default function AboutPage() {
       </section>
 
       {/* CTA */}
-      <section className="animate-fade-up-delayed-2 card-glow rounded-3xl border border-white/25 bg-white/5 p-6 text-center sm:p-8">
-        <p className="text-[11px] uppercase tracking-[0.2em] text-qace-muted sm:text-xs">
+      <section className="animate-fade-up-delayed-2 card-glow rounded-3xl border border-white/10 bg-white/5 p-6 text-center sm:p-8">
+        <p className="text-[11px] text-qace-muted sm:text-xs">
           Ready to try it?
         </p>
         <h2 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">
@@ -159,13 +159,13 @@ export default function AboutPage() {
         <div className="mt-5 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
           <Link
             href="/setup"
-            className="rounded-full bg-qace-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-400"
+            className="rounded-lg bg-qace-primary px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400"
           >
             Start a Session
           </Link>
           <Link
             href="/help"
-            className="rounded-full border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
+            className="rounded-lg border border-white/10 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
           >
             Read the Help Guide
           </Link>

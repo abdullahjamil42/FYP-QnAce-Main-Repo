@@ -7,7 +7,7 @@ type CardProps = {
 
 export function GlassCard({ children, className = "" }: CardProps) {
   return (
-    <article className={`card-glow rounded-2xl border border-white/20 bg-white/5 p-5 shadow-xl shadow-black/40 backdrop-blur-md ${className}`}>
+    <article className={`rounded-xl border border-white/[0.08] bg-qace-surface p-5 ${className}`}>
       {children}
     </article>
   );
@@ -19,14 +19,15 @@ type BadgeProps = {
 };
 
 export function Badge({ children, tone = "default" }: BadgeProps) {
-  const toneClass =
-    tone === "success"
-      ? "bg-emerald-500/20 text-emerald-200"
-      : tone === "warning"
-        ? "bg-amber-500/20 text-amber-100"
-        : "bg-slate-300/15 text-slate-100";
+  const dot =
+    tone === "success" ? "bg-emerald-400" : tone === "warning" ? "bg-amber-400" : "bg-qace-faint";
 
-  return <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${toneClass}`}>{children}</span>;
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] px-2 py-1 text-xs text-qace-muted">
+      <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+      {children}
+    </span>
+  );
 }
 
 type ProgressProps = {
@@ -39,15 +40,15 @@ export function ProgressRow({ label, value, hint }: ProgressProps) {
   const safeValue = Math.max(0, Math.min(100, value));
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <div className="flex items-center justify-between text-sm">
         <span className="text-qace-muted">{label}</span>
-        <span className="font-semibold text-white">{safeValue.toFixed(0)}</span>
+        <span className="font-mono tabular-nums text-white">{safeValue.toFixed(0)}</span>
       </div>
-      <div className="h-2 rounded-full bg-white/10">
-        <div className="h-2 rounded-full bg-gradient-to-r from-qace-accent to-qace-primary transition-all" style={{ width: `${safeValue}%` }} />
+      <div className="h-1.5 rounded-full bg-white/[0.08]">
+        <div className="h-1.5 rounded-full bg-qace-primary transition-[width] duration-500" style={{ width: `${safeValue}%` }} />
       </div>
-      {hint ? <p className="text-xs text-qace-muted/80">{hint}</p> : null}
+      {hint ? <p className="text-xs text-qace-faint">{hint}</p> : null}
     </div>
   );
 }

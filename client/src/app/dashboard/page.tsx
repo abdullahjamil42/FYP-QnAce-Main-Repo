@@ -57,12 +57,12 @@ export default function DashboardPage() {
       title="Progress Dashboard"
       subtitle="Track your interview growth over time and focus your next practice session on the biggest gains."
       actions={
-        <Link href="/practice" className="rounded-full bg-qace-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-400">
+        <Link href="/practice" className="rounded-lg bg-qace-primary px-5 py-2.5 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400">
           Start Targeted Practice
         </Link>
       }
     >
-      <div className="card-glow animate-fade-up overflow-hidden rounded-2xl border border-white/20 bg-white/5 shadow-xl shadow-black/40 backdrop-blur-md">
+      <div className="card-glow animate-fade-up overflow-hidden rounded-2xl border border-white/10 bg-white/5  ">
 
         {/* Stats row */}
         <div className="grid grid-cols-1 divide-y divide-white/10 border-b border-white/10 md:grid-cols-3 md:divide-x md:divide-y-0">
@@ -95,7 +95,7 @@ export default function DashboardPage() {
             <h2 className="text-lg font-semibold">7-Session Trend</h2>
             <div className="mt-4 flex h-40 items-end gap-2">
               {weekTrend.map((point, idx) => (
-                <div key={`${point}-${idx}`} className="flex-1 rounded-t-lg bg-gradient-to-t from-qace-primary to-qace-accent/90" style={{ height: `${point}%` }} />
+                <div key={`${point}-${idx}`} className="flex-1 rounded-t-lg bg-qace-primary" style={{ height: `${point}%` }} />
               ))}
             </div>
             <p className="mt-2 text-xs text-qace-muted">Latest trajectory indicates steady upward momentum.</p>

@@ -1,16 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, Sora } from "next/font/google";
-import MagneticHoverProvider from "@/components/MagneticHoverProvider";
+import { Schibsted_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const manrope = Manrope({
+const body = Schibsted_Grotesk({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   variable: "--font-body",
 });
 
-const sora = Sora({
+const mono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-heading",
+  weight: ["400", "500"],
+  variable: "--font-mono",
 });
 
 export const metadata: Metadata = {
@@ -23,7 +24,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#0a0d18",
+  themeColor: "#0e0e10",
 };
 
 export default function RootLayout({
@@ -34,9 +35,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${manrope.variable} ${sora.variable} min-h-screen bg-qace-dark text-qace-text antialiased`}
+        className={`${body.variable} ${mono.variable} min-h-screen bg-qace-dark text-qace-text antialiased`}
       >
-        <MagneticHoverProvider />
         {children}
       </body>
     </html>

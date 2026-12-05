@@ -21,7 +21,7 @@ export default function HelpPage() {
       title="Help & FAQ"
       subtitle="Troubleshoot common issues and understand how Q&Ace evaluates your interview performance."
     >
-      <div className="card-glow animate-fade-up overflow-hidden rounded-2xl border border-white/20 bg-white/5 shadow-xl shadow-black/40 backdrop-blur-md">
+      <div className="card-glow animate-fade-up overflow-hidden rounded-2xl border border-white/10 bg-white/5  ">
         {faqs.map((faq) => (
           <div key={faq.question} className="border-b border-white/10 px-5 py-5">
             <h2 className="text-lg font-semibold">{faq.question}</h2>

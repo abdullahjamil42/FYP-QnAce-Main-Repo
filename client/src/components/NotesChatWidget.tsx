@@ -128,7 +128,7 @@ export default function NotesChatWidget({ topic, section, noteContext, resetKey 
         onClick={() => setOpen(true)}
         disabled={disabled}
         title={disabled ? "Open a note to chat" : "Ask about this section"}
-        className="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-qace-primary text-white shadow-xl shadow-black/40 transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-40"
+        className="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-qace-primary text-neutral-950  transition hover:bg-accent-400 disabled:cursor-not-allowed disabled:opacity-40"
         aria-label="Open Notes Chat"
       >
         <svg
@@ -151,7 +151,7 @@ export default function NotesChatWidget({ topic, section, noteContext, resetKey 
 
   return (
     <div
-      className="card-glow fixed bottom-6 right-6 z-40 flex h-[520px] w-[380px] flex-col overflow-hidden rounded-2xl border border-white/20 bg-white/5 shadow-xl shadow-black/40 backdrop-blur-md"
+      className="card-glow fixed bottom-6 right-6 z-40 flex h-[520px] w-[380px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/5  "
       role="dialog"
       aria-label="Notes Chat"
     >
@@ -199,7 +199,7 @@ export default function NotesChatWidget({ topic, section, noteContext, resetKey 
                 <div
                   className={
                     isUser
-                      ? "max-w-[85%] rounded-xl bg-qace-primary px-3 py-2 text-white"
+                      ? "max-w-[85%] rounded-xl bg-qace-primary px-3 py-2 text-neutral-950"
                       : "max-w-[85%] rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-qace-muted"
                   }
                 >
@@ -231,7 +231,7 @@ export default function NotesChatWidget({ topic, section, noteContext, resetKey 
         <button
           type="submit"
           disabled={streaming || !input.trim() || disabled}
-          className="rounded-lg bg-qace-primary px-3 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg bg-qace-primary px-3 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Send
         </button>

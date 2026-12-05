@@ -3,8 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --foreground: #e9eef8;
-  --background: #071026;
+  --foreground: #ededee;
+  --background: #0e0e10;
+  --line: rgba(237, 237, 238, 0.09);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 html,
@@ -15,7 +17,8 @@ body {
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: var(--font-body), "Segoe UI", sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
 }
 
 h1,
@@ -24,435 +27,155 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-heading), "Segoe UI", sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  letter-spacing: -0.015em;
 }
 
-.hero-grid {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 32px 32px;
+::selection {
+  background: rgba(255, 138, 76, 0.35);
 }
 
-/* ── AI Avatar animations ────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid #ff8a4c;
+  outline-offset: 2px;
+}
+
+/* Figures line up in columns */
+.tnum,
+[class*="tabular"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Live interviewer avatar: this motion means "speaking", so it stays ── */
 @keyframes avatarSonar {
-  0%   { transform: scale(1);   opacity: 0.75; }
-  100% { transform: scale(2.4); opacity: 0; }
+  0%   { transform: scale(1);   opacity: 0.6; }
+  100% { transform: scale(2.2); opacity: 0; }
 }
 @keyframes avatarBreathe {
-  0%, 100% { opacity: 0.55; }
-  50%       { opacity: 1; }
+  0%, 100% { opacity: 0.6; }
+  50%      { opacity: 1; }
 }
 .avatar-ring-1 { animation: avatarSonar 2.1s ease-out infinite; }
 .avatar-ring-2 { animation: avatarSonar 2.1s ease-out 0.7s infinite; }
 .avatar-ring-3 { animation: avatarSonar 2.1s ease-out 1.4s infinite; }
 .avatar-breathe { animation: avatarBreathe 2.8s ease-in-out infinite; }
-/* ──────────────────────────────────────────────────────────────────────── */
 
+/* ── One entrance: short fade and rise ─────────────────────────────────── */
 @keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
-
-@keyframes pulseGlow {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.35);
-  }
-  50% {
-    box-shadow: 0 0 0 8px rgba(56, 189, 248, 0);
-  }
-}
-
-.animate-fade-up {
-  animation: fadeUp 0.55s ease-out both;
-}
-
-.animate-fade-up-delayed {
-  animation: fadeUp 0.55s ease-out 0.12s both;
-}
-
-.animate-fade-up-delayed-2 {
-  animation: fadeUp 0.55s ease-out 0.24s both;
-}
-
-.animate-glow {
-  animation: pulseGlow 2s ease-in-out infinite;
-}
+.animate-fade-up           { animation: fadeUp 0.4s var(--ease) both; }
+.animate-fade-up-delayed   { animation: fadeUp 0.4s var(--ease) 0.06s both; }
+.animate-fade-up-delayed-2 { animation: fadeUp 0.4s var(--ease) 0.12s both; }
+.animate-glow              { animation: none; }
 
 @keyframes riseIn {
-  from {
-    opacity: 0;
-    transform: translateY(40px) scale(0.98);
-    filter: blur(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
-
-@keyframes authLeftShiftIn {
-  from {
-    opacity: 0;
-    transform: translateX(5.5%) translateY(10px);
-    filter: blur(2px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0) translateY(0);
-    filter: blur(0);
-  }
-}
-
-@keyframes authRightAppearIn {
-  from {
-    opacity: 0;
-    transform: translateX(10%) scale(0.98);
-    filter: blur(3px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-    filter: blur(0);
-  }
-}
-
-.auth-left-shift {
-  animation: authLeftShiftIn 600ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
-}
-
-.auth-right-appear {
-  animation: authRightAppearIn 680ms cubic-bezier(0.2, 0.85, 0.25, 1) 80ms both;
-}
-
-@keyframes driftAurora {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(2%, -2%, 0) scale(1.08);
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-.landing-aurora {
-  background:
-    radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.2), transparent 45%),
-    radial-gradient(circle at 80% 25%, rgba(99, 102, 241, 0.22), transparent 45%),
-    radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.15), transparent 42%);
-  animation: driftAurora 12s ease-in-out infinite;
-}
-
 .reveal {
   opacity: 0;
-  transform: translateY(40px) scale(0.98);
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transform: translateY(20px);
 }
-
 .reveal.is-visible {
-  animation: riseIn 0.7s cubic-bezier(0.21, 0.9, 0.24, 1) both;
+  animation: riseIn 0.6s var(--ease) both;
+}
+.reveal-delay-1.is-visible { animation-delay: 0.08s; }
+.reveal-delay-2.is-visible { animation-delay: 0.16s; }
+.reveal-stagger-row > [data-reveal].reveal.is-visible:nth-child(2n) { animation-delay: 0.06s; }
+.reveal-stagger-row > [data-reveal].reveal.is-visible:nth-child(3n) { animation-delay: 0.12s; }
+.reveal-stagger-row > [data-reveal].reveal.is-visible:nth-child(4n) { animation-delay: 0.18s; }
+
+@keyframes authLeftShiftIn {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes authRightAppearIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.auth-left-shift   { animation: authLeftShiftIn 0.55s var(--ease) both; }
+.auth-right-appear { animation: authRightAppearIn 0.55s var(--ease) 0.08s both; }
+
+/* ── Surfaces: depth from steps and hairlines, no glow ─────────────────── */
+.liquid-page,
+.app-liquid-page {
+  background: var(--background);
 }
 
-.reveal-delay-1.is-visible {
-  animation-delay: 0.1s;
-}
-
-.reveal-delay-2.is-visible {
-  animation-delay: 0.2s;
-}
-
-.reveal-stagger-row > [data-reveal].reveal.is-visible:nth-child(2n) {
-  animation-delay: 0.08s;
-}
-
-.reveal-stagger-row > [data-reveal].reveal.is-visible:nth-child(3n) {
-  animation-delay: 0.16s;
-}
-
-.reveal-stagger-row > [data-reveal].reveal.is-visible:nth-child(4n) {
-  animation-delay: 0.24s;
-}
-
-.panel-tilt {
-  transform: perspective(1000px) rotateX(1.7deg) rotateY(-2.6deg);
-}
-
-.sticky-card {
-  backdrop-filter: blur(2px);
-}
-
-.liquid-page {
-  background: linear-gradient(140deg, #071026 0%, #0d1733 45%, #102243 100%);
-}
-
-.liquid-bg {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background:
-    radial-gradient(circle at 12% 8%, rgba(34, 211, 238, 0.1), transparent 30%),
-    radial-gradient(circle at 89% 14%, rgba(99, 102, 241, 0.12), transparent 27%),
-    radial-gradient(circle at 52% 84%, rgba(15, 23, 42, 0.28), transparent 45%);
-}
-
-.liquid-noise {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  opacity: 0.09;
+.hero-grid {
   background-image:
-    radial-gradient(rgba(148, 163, 184, 0.7) 1px, transparent 1px),
-    radial-gradient(rgba(148, 163, 184, 0.38) 1px, transparent 1px);
-  background-size: 24px 24px, 36px 36px;
-  background-position: 0 0, 14px 14px;
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
+/* The decorative layers of the old theme are gone. */
+.liquid-bg,
+.liquid-noise,
+.landing-aurora,
+.app-liquid-bg,
+.app-liquid-noise,
+.app-aurora-drift,
+.app-floating-orbs,
+.app-starfield,
+.app-vignette-breath,
+.shell-corner-glow-a,
+.shell-corner-glow-b,
 .landing-scroll-shade {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 11;
-  background: rgba(2, 6, 23, 0.95);
-  transition: opacity 180ms linear;
+  display: none;
 }
 
-.liquid-card {
-  background: linear-gradient(140deg, rgba(15, 23, 42, 0.6), rgba(30, 41, 59, 0.42));
-  border-width: 1px;
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.35);
-}
-
-.card-glow {
-  box-shadow:
-    0 10px 28px rgba(2, 6, 23, 0.34),
-    0 0 0 1px rgba(148, 163, 184, 0.06),
-    0 0 18px rgba(56, 189, 248, 0.1);
-  transition: box-shadow 200ms ease;
-}
-
-.card-glow:hover {
-  box-shadow:
-    0 12px 32px rgba(2, 6, 23, 0.6),
-    0 0 0 1px rgba(148, 163, 184, 0.62),
-    0 0 24px rgba(56, 189, 248, 0.34);
-}
-
-button,
-a[class*="rounded"][class*="bg-"] {
-  --mx: 0px;
-  --my: 0px;
-  translate: var(--mx) var(--my);
-  transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, translate 280ms cubic-bezier(0.21, 0.88, 0.26, 1);
-}
-
-a[class*="rounded"][class*="bg-"]:hover,
-button[class*="rounded"][class*="bg-"]:hover {
-  background-color: rgb(56 189 248 / 0.9) !important;
-  box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.42), 0 0 20px rgba(56, 189, 248, 0.35);
-}
-
-button:disabled,
-button[aria-disabled="true"] {
+.liquid-card,
+.app-frosted,
+.sticky-card {
+  background: #151517;
+  border: 1px solid var(--line);
   box-shadow: none;
 }
 
-.app-liquid-page {
-  background: linear-gradient(140deg, #06102a 0%, #0a1738 48%, #0d2148 100%);
+.app-frosted-soft {
+  background: #121214;
+  border: 1px solid var(--line);
 }
 
-.app-liquid-bg {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background:
-    radial-gradient(circle at 10% 12%, rgba(34, 211, 238, 0.13), transparent 34%),
-    radial-gradient(circle at 86% 16%, rgba(99, 102, 241, 0.14), transparent 34%),
-    radial-gradient(circle at 54% 88%, rgba(14, 165, 233, 0.09), transparent 42%);
+.card-glow {
+  box-shadow: none;
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+}
+.card-glow:hover {
+  border-color: rgba(237, 237, 238, 0.18);
 }
 
-.app-liquid-noise {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  opacity: 0.08;
-  background-image:
-    radial-gradient(rgba(148, 163, 184, 0.62) 1px, transparent 1px),
-    radial-gradient(rgba(148, 163, 184, 0.32) 1px, transparent 1px);
-  background-size: 24px 24px, 38px 38px;
-  background-position: 0 0, 14px 14px;
+.panel-tilt {
+  transform: none;
 }
 
-@keyframes appAuroraDrift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.42;
-  }
-  50% {
-    transform: translate3d(2%, -2%, 0) scale(1.08);
-    opacity: 0.58;
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.42;
-  }
+/* Buttons: quick colour change, tiny press */
+button,
+a[class*="rounded"][class*="bg-"] {
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease),
+    color 150ms var(--ease), opacity 150ms var(--ease), transform 150ms var(--ease);
 }
-
-@keyframes appOrbFloat {
-  0% {
-    transform: translate3d(-2%, 1%, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(3%, -2%, 0) scale(1.06);
-  }
-  100% {
-    transform: translate3d(-2%, 1%, 0) scale(1);
-  }
+button:active:not(:disabled) {
+  transform: scale(0.98);
 }
-
-@keyframes appTwinkle {
-  0%,
-  100% {
-    opacity: 0.24;
-  }
-  50% {
-    opacity: 0.54;
-  }
-}
-
-@keyframes appVignetteBreath {
-  0%,
-  100% {
-    opacity: 0.24;
-  }
-  50% {
-    opacity: 0.34;
-  }
-}
-
-.app-aurora-drift {
-  pointer-events: none;
-  position: absolute;
-  inset: -12% -6% -8% -6%;
-  z-index: 0;
-  background:
-    radial-gradient(circle at 14% 16%, rgba(34, 211, 238, 0.22), transparent 38%),
-    radial-gradient(circle at 84% 22%, rgba(59, 130, 246, 0.2), transparent 40%),
-    radial-gradient(circle at 52% 86%, rgba(56, 189, 248, 0.14), transparent 46%);
-  filter: blur(2px);
-  animation: appAuroraDrift 18s ease-in-out infinite;
-}
-
-.app-floating-orbs {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background:
-    radial-gradient(circle at 22% 72%, rgba(56, 189, 248, 0.18), transparent 20%),
-    radial-gradient(circle at 72% 78%, rgba(14, 165, 233, 0.16), transparent 24%),
-    radial-gradient(circle at 86% 36%, rgba(125, 211, 252, 0.12), transparent 18%);
-  filter: blur(20px);
-  animation: appOrbFloat 26s ease-in-out infinite;
-}
-
-.app-starfield {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  opacity: 0.42;
-  background-image:
-    radial-gradient(circle, rgba(186, 230, 253, 0.65) 1px, transparent 1.2px),
-    radial-gradient(circle, rgba(125, 211, 252, 0.52) 1px, transparent 1.2px),
-    radial-gradient(circle, rgba(224, 242, 254, 0.45) 1px, transparent 1.2px);
-  background-size: 120px 120px, 170px 170px, 210px 210px;
-  background-position: 0 0, 28px 36px, 72px 18px;
-  animation: appTwinkle 7s ease-in-out infinite;
-}
-
-.app-vignette-breath {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: radial-gradient(circle at 50% 45%, rgba(2, 6, 23, 0) 52%, rgba(2, 6, 23, 0.55) 100%);
-  animation: appVignetteBreath 12s ease-in-out infinite;
+a[class*="rounded"][class*="bg-qace-primary"]:hover,
+button[class*="rounded"][class*="bg-qace-primary"]:hover:not(:disabled) {
+  background-color: #ffa070;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-aurora-drift,
-  .app-floating-orbs,
-  .app-starfield,
-  .app-vignette-breath,
   .auth-left-shift,
-  .auth-right-appear {
+  .auth-right-appear,
+  .animate-fade-up,
+  .animate-fade-up-delayed,
+  .animate-fade-up-delayed-2,
+  .reveal.is-visible {
     animation: none;
+    opacity: 1;
+    transform: none;
   }
+  .reveal { opacity: 1; transform: none; }
 }
-
-.app-frosted {
-  background: linear-gradient(145deg, rgba(11, 23, 54, 0.68), rgba(15, 23, 42, 0.5));
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 16px 46px -22px rgba(2, 6, 23, 0.72);
-}
-
-.app-frosted-soft {
-  background: linear-gradient(145deg, rgba(9, 21, 48, 0.54), rgba(15, 23, 42, 0.36));
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-}
-
-@keyframes shellCornerPulseA {
-  0%,
-  100% {
-    opacity: 0.2;
-    filter: blur(88px);
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.5;
-    filter: blur(80px);
-    transform: scale(1.05);
-  }
-}
-
-@keyframes shellCornerPulseB {
-  0%,
-  100% {
-    opacity: 0.2;
-    filter: blur(88px);
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.5;
-    filter: blur(80px);
-    transform: scale(1.05);
-  }
-}
-
-.shell-corner-glow-a {
-  animation: shellCornerPulseA 5s ease-in-out infinite;
-  will-change: opacity, filter, transform;
-}
-
-.shell-corner-glow-b {
-  animation: shellCornerPulseB 5s ease-in-out infinite;
-  will-change: opacity, filter, transform;
-}
-
