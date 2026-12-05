@@ -250,7 +250,7 @@ export default function AppShell({
 
   return (
     <div className="min-h-screen bg-qace-dark text-qace-text lg:grid lg:grid-cols-[256px_1fr]">
-      <aside className="sticky top-0 hidden h-screen border-r border-white/[0.08] bg-qace-surface lg:block">
+      <aside className="sticky top-0 hidden h-screen self-start border-r border-white/[0.08] bg-qace-surface lg:block">
         {sidebar}
       </aside>
 

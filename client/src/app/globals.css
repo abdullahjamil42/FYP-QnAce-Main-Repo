@@ -9,9 +9,9 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-html,
 body {
-  overflow-x: hidden;
+  /* clip, not hidden: hidden makes body a scroll container and breaks the sticky sidebar */
+  overflow-x: clip;
 }
 
 body {
