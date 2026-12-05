@@ -202,7 +202,7 @@ export default function AppShell({
                       aria-current={active ? "page" : undefined}
                       className={`flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors ${
                         active
-                          ? "bg-white/[0.07] text-white shadow-[inset_2px_0_0_#ff8a4c]"
+                          ? "bg-white/[0.07] text-white shadow-[inset_2px_0_0_#c9efdc]"
                           : "text-qace-muted hover:bg-white/[0.04] hover:text-white"
                       }`}
                     >

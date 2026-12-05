@@ -142,8 +142,8 @@ export default function InteractiveNetworkBg() {
       }
 
       const gradient = ctx.createLinearGradient(0, 0, width, height);
-      gradient.addColorStop(0, "rgba(14, 14, 16, 0.9)");
-      gradient.addColorStop(1, "rgba(14, 14, 16, 0.9)");
+      gradient.addColorStop(0, "rgba(5, 26, 21, 0.9)");
+      gradient.addColorStop(1, "rgba(5, 26, 21, 0.9)");
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, width, height);
 
@@ -160,7 +160,7 @@ export default function InteractiveNetworkBg() {
           }
 
           const alpha = (1 - dist / CONNECT_DISTANCE) * 0.16;
-          ctx.strokeStyle = `rgba(237, 237, 238, ${alpha})`;
+          ctx.strokeStyle = `rgba(232, 245, 238, ${alpha})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
@@ -173,18 +173,18 @@ export default function InteractiveNetworkBg() {
         const node = nodes[i];
 
         if (hoveredNodeIndex >= 0 && i === hoveredNodeIndex) {
-          ctx.fillStyle = "rgba(255, 160, 112, 1)";
+          ctx.fillStyle = "rgba(227, 248, 238, 1)";
           ctx.fillRect(node.x - 4.4, node.y - 4.4, 8.8, 8.8);
           continue;
         }
 
         if (connectedNodes.has(i)) {
-          ctx.fillStyle = "rgba(255, 138, 76, 0.9)";
+          ctx.fillStyle = "rgba(201, 239, 220, 0.9)";
           ctx.fillRect(node.x - 3.1, node.y - 3.1, 6.2, 6.2);
           continue;
         }
 
-        ctx.fillStyle = "rgba(255, 138, 76, 0.55)";
+        ctx.fillStyle = "rgba(201, 239, 220, 0.55)";
         ctx.fillRect(node.x - 1.7, node.y - 1.7, 3.4, 3.4);
       }
 
