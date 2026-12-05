@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import TransitionLink from "@/components/TransitionLink";
 import type { ReactNode } from "react";
 import InteractiveNetworkBg from "@/components/InteractiveNetworkBg";
 import Logo from "@/components/Logo";
@@ -25,19 +25,19 @@ export default function AuthSplitLayout({ mode, title, subtitle, children }: Aut
 
       <section className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 gap-10 px-4 pb-12 sm:px-6 md:px-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16">
         <div className="auth-left-shift space-y-5 text-center lg:text-left">
-          <h1 className="text-4xl font-medium leading-[1.1] text-white sm:text-5xl">
+          <h1 style={{ viewTransitionName: "hero-title" }} className="text-4xl font-medium leading-[1.1] text-white sm:text-5xl">
             Practice the interview before it counts
           </h1>
-          <p className="mx-auto max-w-md text-base text-qace-muted lg:mx-0">
+          <p style={{ viewTransitionName: "hero-copy" }} className="mx-auto max-w-md text-base text-qace-muted lg:mx-0">
             Mock interviews with an AI interviewer. Every answer is scored on content, delivery and composure, and every session is saved so you can see what improved.
           </p>
         </div>
 
         <div className="auth-right-appear mx-auto w-full max-w-md">
-          <div className="rounded-2xl border border-white/[0.1] bg-qace-surface p-6 sm:p-8">
+          <div style={{ viewTransitionName: "auth-card" }} className="rounded-2xl border border-white/[0.1] bg-qace-surface p-6 sm:p-8">
             <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-black/30 p-1">
               {(["login", "signup"] as const).map((m) => (
-                <Link
+                <TransitionLink
                   key={m}
                   href={`/${m}`}
                   className={`rounded-md px-3 py-2 text-center text-sm transition-colors ${
@@ -45,7 +45,7 @@ export default function AuthSplitLayout({ mode, title, subtitle, children }: Aut
                   }`}
                 >
                   {m === "login" ? "Log in" : "Sign up"}
-                </Link>
+                </TransitionLink>
               ))}
             </div>
 

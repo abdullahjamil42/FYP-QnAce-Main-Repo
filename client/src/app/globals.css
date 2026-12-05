@@ -179,3 +179,28 @@ button[class*="rounded"][class*="bg-qace-primary"]:hover:not(:disabled) {
   }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ── Landing to login: the sample card becomes the auth card ───────────── */
+::view-transition-group(auth-card),
+::view-transition-group(hero-title),
+::view-transition-group(hero-copy) {
+  animation-duration: 650ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(auth-card),
+::view-transition-new(auth-card) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+::view-transition-group(root) {
+  animation-duration: 400ms;
+}
+.vt-active .auth-left-shift,
+.vt-active .auth-right-appear,
+.vt-active .reveal {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}

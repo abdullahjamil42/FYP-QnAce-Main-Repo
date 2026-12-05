@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import InteractiveNetworkBg from "@/components/InteractiveNetworkBg";
 import Logo from "@/components/Logo";
+import TransitionLink from "@/components/TransitionLink";
 import { ArrowRight, Mic, LineChart, History as HistoryIcon } from "lucide-react";
 import Footer from "@/components/Footer";
 import { clearLoginMarker, getSupabaseClient } from "@/lib/supabase";
@@ -170,29 +171,29 @@ export default function LandingPage() {
           </div>
         ) : (
           <div className="flex items-center gap-1">
-            <Link href="/login" className="rounded-lg px-3 py-2 text-sm text-qace-muted transition-colors hover:text-white">
+            <TransitionLink href="/login" className="rounded-lg px-3 py-2 text-sm text-qace-muted transition-colors hover:text-white">
               Log in
-            </Link>
-            <Link href="/signup" className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-medium text-neutral-950 transition-colors hover:bg-qace-accent">
+            </TransitionLink>
+            <TransitionLink href="/signup" className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-medium text-neutral-950 transition-colors hover:bg-qace-accent">
               Sign up
-            </Link>
+            </TransitionLink>
           </div>
         )}
       </header>
 
       <section className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pb-20 pt-8 sm:px-6 md:px-8 lg:min-h-[calc(100vh-88px)] lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-0">
         <div data-reveal className="reveal space-y-6">
-          <h1 className="text-4xl font-medium leading-[1.1] text-white sm:text-5xl md:text-6xl">
+          <h1 style={{ viewTransitionName: "hero-title" }} className="text-4xl font-medium leading-[1.1] text-white sm:text-5xl md:text-6xl">
             Practice the interview before it counts
           </h1>
-          <p className="max-w-lg text-base text-qace-muted sm:text-lg">
+          <p style={{ viewTransitionName: "hero-copy" }} className="max-w-lg text-base text-qace-muted sm:text-lg">
             Mock interviews with an AI interviewer. Each answer is scored on content, delivery and composure, and every session is saved so you can see what improved.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link href={primaryHref} className="inline-flex items-center gap-2 rounded-lg bg-qace-primary px-5 py-3 text-sm font-medium text-neutral-950 transition-colors hover:bg-qace-accent">
+            <TransitionLink href={primaryHref} className="inline-flex items-center gap-2 rounded-lg bg-qace-primary px-5 py-3 text-sm font-medium text-neutral-950 transition-colors hover:bg-qace-accent">
               {primaryLabel}
               <ArrowRight size={16} strokeWidth={1.75} />
-            </Link>
+            </TransitionLink>
             <Link href={user ? "/dashboard" : "/session/lobby"} className="rounded-lg px-4 py-3 text-sm text-white transition-colors hover:bg-white/[0.06]">
               {user ? "Open dashboard" : "See the live room"}
             </Link>
@@ -249,9 +250,9 @@ export default function LandingPage() {
               <ArrowRight size={16} strokeWidth={1.75} />
             </Link>
             {!user && (
-              <Link href="/login" className="rounded-lg px-4 py-3 text-sm text-white transition-colors hover:bg-white/[0.06]">
+              <TransitionLink href="/login" className="rounded-lg px-4 py-3 text-sm text-white transition-colors hover:bg-white/[0.06]">
                 Log in
-              </Link>
+              </TransitionLink>
             )}
           </div>
         </div>
@@ -265,7 +266,7 @@ export default function LandingPage() {
 /** A sample of the report a session produces. Figures are illustrative. */
 function SessionPreview() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-qace-surface">
+    <div style={{ viewTransitionName: "auth-card" }} className="overflow-hidden rounded-2xl border border-white/[0.1] bg-qace-surface">
       <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3">
         <div className="flex items-center gap-2 text-sm text-white">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
