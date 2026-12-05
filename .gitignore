@@ -74,3 +74,6 @@ Frontend/next-env.d.ts
 BERT_Model/model.safetensors
 BERT_Model/trainer_state.json
 BERT_Model/training_args.bin
+
+# local env copies
+client/_env.local
