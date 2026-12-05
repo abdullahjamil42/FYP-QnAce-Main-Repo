@@ -2,10 +2,10 @@
 
 import Glyph from "@/components/Glyph";
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AppShell from "@/components/AppShell";
-import { Badge } from "@/components/ui";
 import { jobRoles, interviewTypes, roundTypes } from "@/lib/mock-data";
 import { loadSetupConfig, saveSetupConfig } from "@/lib/interview-session-store";
 import { apiGet } from "@/lib/coding-api";
@@ -16,14 +16,6 @@ const difficulties = [
   { id: "Hard", title: "Hard", description: "Advanced — complex algorithms and optimizations.", icon: "🔴" },
 ];
 
-function Radio({ on }: { on: boolean }) {
-  return (
-    <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${on ? "border-qace-primary" : "border-white/20"}`}>
-      {on && <span className="h-2 w-2 rounded-full bg-qace-primary" />}
-    </span>
-  );
-}
-
 export default function SetupPage() {
   const router = useRouter();
   const [jobRole, setJobRole] = useState("software_engineer");
@@ -31,6 +23,7 @@ export default function SetupPage() {
   const [interviewType, setInterviewType] = useState<"quick" | "extensive">("quick");
   const [codingDifficulty, setCodingDifficulty] = useState("Easy");
   const [startingCoding, setStartingCoding] = useState(false);
+  const [step, setStep] = useState(0);
 
   useEffect(() => {
     const existing = loadSetupConfig();
@@ -72,186 +65,181 @@ export default function SetupPage() {
     }
   }
 
+  const role = jobRoles.find((r) => r.id === jobRole);
+  const round = roundTypes.find((r) => r.id === roundType);
+  const last = 2;
+  const steps = ["Role", "Round", roundType === "verbal" ? "Format" : "Difficulty"];
+
+  const option = (on: boolean) =>
+    `group flex w-full items-start gap-4 rounded-xl border p-5 text-left transition ${
+      on ? "border-qace-primary/60 bg-white/[0.06]" : "border-white/10 bg-qace-surface hover:border-white/20 hover:bg-white/[0.04]"
+    }`;
+  const mark = (on: boolean) => (
+    <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${on ? "border-qace-primary bg-qace-primary text-neutral-950" : "border-white/20"}`}>
+      {on && <Check size={12} strokeWidth={3} />}
+    </span>
+  );
+
+  const primary =
+    step < last ? (
+      <button
+        type="button"
+        onClick={() => setStep(step + 1)}
+        className="w-full rounded-lg bg-qace-primary px-4 py-2.5 text-sm font-medium text-neutral-950 transition hover:bg-accent-300"
+      >
+        Next: {steps[step + 1].toLowerCase()}
+      </button>
+    ) : roundType === "verbal" ? (
+      <Link
+        href="/session/lobby"
+        className="block w-full rounded-lg bg-qace-primary px-4 py-2.5 text-center text-sm font-medium text-neutral-950 transition hover:bg-accent-300"
+      >
+        Continue to lobby
+      </Link>
+    ) : (
+      <button
+        onClick={handleStartCoding}
+        disabled={startingCoding}
+        className="w-full rounded-lg bg-qace-primary px-4 py-2.5 text-sm font-medium text-neutral-950 transition hover:bg-accent-300 disabled:opacity-50"
+      >
+        {startingCoding ? "Loading…" : "Start coding"}
+      </button>
+    );
+
   return (
-    <AppShell
-      title="Interview setup"
-      subtitle="Choose your target role and interview format."
-      actions={
-        roundType === "verbal" ? (
-          <Link
-            href="/session/lobby"
-            className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-medium text-neutral-950 transition hover:bg-accent-300"
-          >
-            Continue to lobby
-          </Link>
-        ) : (
-          <button
-            onClick={handleStartCoding}
-            disabled={startingCoding}
-            className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-medium text-neutral-950 transition hover:bg-accent-300 disabled:opacity-50"
-          >
-            {startingCoding ? "Loading..." : "Start coding"}
-          </button>
-        )
-      }
-    >
-      {/* Single unified glass container — same design as NotesChatWidget */}
-      <div className="card-glow animate-fade-up overflow-hidden rounded-2xl border border-white/10 bg-white/5  ">
-
-        {/* Job Role */}
-        <div className="border-b border-white/10 px-5 py-5">
-          <h2 className="mb-3 text-base font-medium">Select job role</h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {jobRoles.map((role) => (
-              <button
-                key={role.id}
-                type="button"
-                onClick={() => setJobRole(role.id)}
-                className={`rounded-xl border p-4 text-left transition ${
-                  jobRole === role.id
-                    ? "border-qace-accent bg-qace-accent/10"
-                    : "border-white/10 bg-white/5 hover:border-white/10 hover:bg-white/10"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <Glyph name={role.icon} />
-                  <Radio on={jobRole === role.id} />
-                </div>
-                <h3 className="mt-2 text-sm font-semibold">{role.title}</h3>
-                <p className="mt-1 text-xs text-qace-muted">{role.description}</p>
-              </button>
+    <AppShell title="Interview setup" subtitle="Three choices, then you are in the room.">
+      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+        <div>
+          <ol className="mb-8 flex items-center gap-3 text-sm">
+            {steps.map((label, i) => (
+              <li key={label} className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setStep(i)}
+                  className={`flex items-center gap-2 ${i === step ? "text-white" : "text-qace-faint hover:text-qace-muted"}`}
+                >
+                  <span
+                    className={`flex h-6 w-6 items-center justify-center rounded-full border text-xs tabular-nums ${
+                      i === step ? "border-qace-primary text-qace-primary" : i < step ? "border-white/30 bg-white/10 text-white" : "border-white/15"
+                    }`}
+                  >
+                    {i < step ? <Check size={12} strokeWidth={2.5} /> : i + 1}
+                  </span>
+                  {label}
+                </button>
+                {i < last && <span className="h-px w-8 bg-white/10" />}
+              </li>
             ))}
-          </div>
+          </ol>
+
+          {step === 0 && (
+            <section>
+              <h2 className="text-xl font-medium">What role are you interviewing for?</h2>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {jobRoles.map((r) => (
+                  <button key={r.id} type="button" onClick={() => setJobRole(r.id)} className={option(jobRole === r.id)}>
+                    <Glyph name={r.icon} size={22} className="mt-0.5" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-base font-medium">{r.title}</span>
+                      <span className="mt-1 block text-sm text-qace-muted">{r.description}</span>
+                    </span>
+                    {mark(jobRole === r.id)}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {step === 1 && (
+            <section>
+              <h2 className="text-xl font-medium">What kind of round?</h2>
+              <div className="mt-5 grid gap-3">
+                {roundTypes.map((rt) => (
+                  <button key={rt.id} type="button" onClick={() => setRoundType(rt.id as "verbal" | "coding")} className={option(roundType === rt.id)}>
+                    <Glyph name={rt.icon} size={22} className="mt-0.5" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-base font-medium">{rt.title}</span>
+                      <span className="mt-1 block text-sm text-qace-muted">{rt.description}</span>
+                    </span>
+                    {mark(roundType === rt.id)}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {step === 2 && roundType === "verbal" && (
+            <section>
+              <h2 className="text-xl font-medium">How long should it run?</h2>
+              <div className="mt-5 grid gap-3">
+                {interviewTypes.map((t) => (
+                  <button key={t.id} type="button" onClick={() => setInterviewType(t.id as "quick" | "extensive")} className={option(interviewType === t.id)}>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-base font-medium">{t.title}</span>
+                      <span className="mt-1 block text-sm text-qace-muted">{t.description}</span>
+                      <span className="mt-3 flex items-center gap-3 font-mono text-xs text-qace-faint">
+                        <span>{t.durationMinutes > 0 ? `${t.durationMinutes} min` : "No time limit"}</span>
+                        <span>~{t.questionCount} questions</span>
+                        {t.id === "extensive" && <span>Emotion analysis</span>}
+                      </span>
+                    </span>
+                    {mark(interviewType === t.id)}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {step === 2 && roundType === "coding" && (
+            <section>
+              <h2 className="text-xl font-medium">How hard?</h2>
+              <div className="mt-5 grid gap-3">
+                {difficulties.map((d) => (
+                  <button key={d.id} type="button" onClick={() => setCodingDifficulty(d.id)} className={option(codingDifficulty === d.id)}>
+                    <Glyph name={d.icon} size={22} className="mt-0.5" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-base font-medium">{d.title}</span>
+                      <span className="mt-1 block text-sm text-qace-muted">{d.description}</span>
+                    </span>
+                    {mark(codingDifficulty === d.id)}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
 
-        {/* Interview Round */}
-        <div className="border-b border-white/10 px-5 py-5">
-          <h2 className="mb-3 text-base font-medium">Interview round</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            {roundTypes.map((rt) => (
-              <button
-                key={rt.id}
-                type="button"
-                onClick={() => setRoundType(rt.id as "verbal" | "coding")}
-                className={`rounded-xl border p-4 text-left transition ${
-                  roundType === rt.id
-                    ? "border-qace-accent bg-qace-accent/10"
-                    : "border-white/10 bg-white/5 hover:border-white/10 hover:bg-white/10"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Glyph name={rt.icon} />
-                    <h3 className="text-base font-medium">{rt.title}</h3>
-                  </div>
-                  <Radio on={roundType === rt.id} />
-                </div>
-                <p className="mt-2 text-sm text-qace-muted">{rt.description}</p>
-              </button>
+        <aside className="h-fit rounded-xl border border-white/10 bg-qace-surface p-5 lg:sticky lg:top-8">
+          <p className="text-sm text-qace-muted">Your session</p>
+          <dl className="mt-4 divide-y divide-white/[0.08] text-sm">
+            {[
+              ["Role", role?.title],
+              ["Round", round?.title],
+              ...(roundType === "verbal"
+                ? [
+                    ["Format", selectedType?.title],
+                    ["Length", selectedType && selectedType.durationMinutes > 0 ? `${selectedType.durationMinutes} min` : "No limit"],
+                  ]
+                : [
+                    ["Difficulty", codingDifficulty],
+                    ["Language", "Python 3"],
+                  ]),
+            ].map(([k, v]) => (
+              <div key={k} className="flex items-baseline justify-between gap-4 py-2.5">
+                <dt className="text-qace-muted">{k}</dt>
+                <dd className="text-right font-medium">{v}</dd>
+              </div>
             ))}
-          </div>
-        </div>
-
-        {/* Verbal → Interview Format */}
-        {roundType === "verbal" && (
-          <div className="border-b border-white/10 px-5 py-5">
-            <h2 className="mb-3 text-base font-medium">Interview format</h2>
-            <div className="grid gap-4 md:grid-cols-2">
-              {interviewTypes.map((type) => (
-                <button
-                  key={type.id}
-                  type="button"
-                  onClick={() => setInterviewType(type.id as "quick" | "extensive")}
-                  className={`rounded-xl border p-4 text-left transition ${
-                    interviewType === type.id
-                      ? "border-qace-accent bg-qace-accent/10"
-                      : "border-white/10 bg-white/5 hover:border-white/10 hover:bg-white/10"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-base font-medium">{type.title}</h3>
-                    <Radio on={interviewType === type.id} />
-                  </div>
-                  <p className="mt-2 text-sm text-qace-muted">{type.description}</p>
-                  <div className="mt-3 flex items-center gap-3 text-xs text-qace-muted">
-                    <span>{type.durationMinutes > 0 ? `${type.durationMinutes} min` : "No limit"}</span>
-                    <span>~{type.questionCount} questions</span>
-                    {type.id === "extensive" && <Badge tone="warning">Emotion analysis</Badge>}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Coding → Difficulty Selection */}
-        {roundType === "coding" && (
-          <div className="border-b border-white/10 px-5 py-5">
-            <h2 className="mb-3 text-base font-medium">Problem difficulty</h2>
-            <div className="grid gap-4 md:grid-cols-3">
-              {difficulties.map((d) => (
-                <button
-                  key={d.id}
-                  type="button"
-                  onClick={() => setCodingDifficulty(d.id)}
-                  className={`rounded-xl border p-4 text-left transition ${
-                    codingDifficulty === d.id
-                      ? "border-qace-accent bg-qace-accent/10"
-                      : "border-white/10 bg-white/5 hover:border-white/10 hover:bg-white/10"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Glyph name={d.icon} />
-                      <h3 className="text-base font-medium">{d.title}</h3>
-                    </div>
-                    <Radio on={codingDifficulty === d.id} />
-                  </div>
-                  <p className="mt-2 text-sm text-qace-muted">{d.description}</p>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Session Preview */}
-        <div className="px-5 py-5">
-          <p className="mb-3 text-xs font-semibold text-qace-muted">Session preview</p>
-          <div className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
-            <div>
-              <p className="text-xs text-qace-muted">Role</p>
-              <p className="mt-0.5 font-medium capitalize">{jobRoles.find((r) => r.id === jobRole)?.title}</p>
-            </div>
-            <div>
-              <p className="text-xs text-qace-muted">Round</p>
-              <p className="mt-0.5 font-medium">{roundTypes.find((r) => r.id === roundType)?.title}</p>
-            </div>
-            {roundType === "verbal" ? (
-              <>
-                <div>
-                  <p className="text-xs text-qace-muted">Format</p>
-                  <p className="mt-0.5 font-medium">{selectedType?.title}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-qace-muted">Duration</p>
-                  <p className="mt-0.5 font-medium">{selectedType && selectedType.durationMinutes > 0 ? `${selectedType.durationMinutes} min` : "Unlimited"}</p>
-                </div>
-              </>
-            ) : (
-              <>
-                <div>
-                  <p className="text-xs text-qace-muted">Difficulty</p>
-                  <p className="mt-0.5 font-medium">{codingDifficulty}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-qace-muted">Language</p>
-                  <p className="mt-0.5 font-medium">Python 3</p>
-                </div>
-              </>
+          </dl>
+          <div className="mt-5 space-y-2">
+            {primary}
+            {step > 0 && (
+              <button type="button" onClick={() => setStep(step - 1)} className="w-full rounded-lg px-4 py-2 text-sm text-qace-muted transition hover:text-white">
+                Back
+              </button>
             )}
           </div>
-        </div>
-
+        </aside>
       </div>
     </AppShell>
   );
