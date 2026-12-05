@@ -20,11 +20,32 @@ export default function BackButton({
   const router = useRouter();
 
   function handleClick() {
-    if (typeof window !== "undefined" && window.history.length > 1) {
-      router.back();
-    } else {
-      router.push(fallbackHref);
+    const canGoBack = typeof window !== "undefined" && window.history.length > 1;
+    const doc = document as Document & { startViewTransition?: (cb: () => Promise<void>) => unknown };
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!doc.startViewTransition || reduce) {
+      if (canGoBack) router.back();
+      else router.push(fallbackHref);
+      return;
     }
+
+    // Same morph as going forward, played in reverse by the shared element names.
+    const from = window.location.pathname;
+    document.documentElement.classList.add("vt-active");
+    doc.startViewTransition(
+      () =>
+        new Promise<void>((resolve) => {
+          if (canGoBack) router.back();
+          else router.push(fallbackHref);
+          const started = Date.now();
+          const check = () => {
+            if (window.location.pathname !== from || Date.now() - started > 2500) setTimeout(resolve, 150);
+            else setTimeout(check, 30);
+          };
+          check();
+        })
+    );
   }
 
   return (

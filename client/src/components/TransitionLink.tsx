@@ -43,7 +43,8 @@ export default function TransitionLink({ href, onClick, ...rest }: ComponentProp
           check();
         })
     );
-    t.finished.finally(() => root.classList.remove("vt-active"));
+    // vt-active stays on: removing it would replay the entrance animations once the morph ends.
+    void t;
   }
 
   return <Link href={href} onClick={handle} {...rest} />;

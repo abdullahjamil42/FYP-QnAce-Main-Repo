@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import InteractiveNetworkBg from "@/components/InteractiveNetworkBg";
 import Logo from "@/components/Logo";
 import TransitionLink from "@/components/TransitionLink";
 import { ArrowRight, Mic, LineChart, History as HistoryIcon } from "lucide-react";
@@ -136,9 +135,7 @@ export default function LandingPage() {
   const primaryLabel = user ? "Start a session" : "Create an account";
 
   return (
-    <main className="relative min-h-screen overflow-x-hidden bg-qace-dark text-qace-text">
-      <InteractiveNetworkBg />
-
+    <main className="relative min-h-screen overflow-x-hidden text-qace-text">
       <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-5 sm:px-6 md:px-8">
         <Logo />
         {user ? (

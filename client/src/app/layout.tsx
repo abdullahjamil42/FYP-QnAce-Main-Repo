@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk, JetBrains_Mono } from "next/font/google";
+import PublicBackground from "@/components/PublicBackground";
 import "./globals.css";
 
 const body = Schibsted_Grotesk({
@@ -37,6 +38,7 @@ export default function RootLayout({
       <body
         className={`${body.variable} ${mono.variable} min-h-screen bg-qace-dark text-qace-text antialiased`}
       >
+        <PublicBackground />
         {children}
       </body>
     </html>
