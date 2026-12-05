@@ -48,18 +48,6 @@ export default function LandingPage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const el = document.getElementById("cursor-glow");
-    if (!el) return;
-    const move = (e: PointerEvent) => {
-      el.style.transform = `translate(${e.clientX - 200}px, ${e.clientY - 200}px)`;
-      el.style.opacity = "1";
-    };
-    window.addEventListener("pointermove", move, { passive: true });
-    return () => window.removeEventListener("pointermove", move);
-  }, []);
-
   const profileLabel = useMemo(() => {
     const fullName = user?.user_metadata?.full_name;
     if (typeof fullName === "string" && fullName.trim()) {
@@ -141,12 +129,6 @@ export default function LandingPage() {
 
   return (
     <main className="relative min-h-screen text-qace-text">
-      <div
-        id="cursor-glow"
-        aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[1] h-[400px] w-[400px] rounded-full opacity-0 transition-opacity duration-500"
-        style={{ background: "radial-gradient(closest-side, rgba(255,138,76,0.07), transparent)" }}
-      />
       <div className={`sticky top-0 z-30 border-b transition-colors duration-300 ${scrolled ? "border-white/[0.08] bg-qace-dark/80 backdrop-blur-md" : "border-transparent"}`}>
       <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6 md:px-8">
         <Logo />
