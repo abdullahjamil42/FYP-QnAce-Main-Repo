@@ -7,53 +7,58 @@ import Logo from "@/components/Logo";
 import TransitionLink from "@/components/TransitionLink";
 import { ArrowRight, Mic, LineChart, History as HistoryIcon } from "lucide-react";
 import Footer from "@/components/Footer";
+import HeroStory from "@/components/landing/HeroStory";
+import Steps from "@/components/landing/Steps";
+import CountUp from "@/components/landing/CountUp";
 import { clearLoginMarker, getSupabaseClient } from "@/lib/supabase";
 
 const benefitCards = [
   {
     icon: Mic,
+    stat: 2,
+    statLabel: "interviewers alternate",
     title: "An interviewer that talks back",
     text: "A speaking avatar asks follow-up questions based on what you just said, in a meeting-style room.",
   },
   {
     icon: LineChart,
+    stat: 3,
+    statLabel: "scores on every answer",
     title: "Scored on more than words",
     text: "Transcript quality, pacing, vocal emotion and composure are combined into one score for each answer.",
   },
   {
     icon: HistoryIcon,
+    stat: 7,
+    statLabel: "sessions in your trend",
     title: "Every session is kept",
     text: "Compare sessions over time and see which communication habits to work on next.",
   },
 ];
 
-const journey = [
-  {
-    step: "01",
-    title: "Pick your interview mode",
-    detail: "Choose technical, behavioral or leadership, then set difficulty and timing.",
-  },
-  {
-    step: "02",
-    title: "Run a live call",
-    detail: "Join a room with the AI interviewer, a running transcript and per-answer scoring.",
-  },
-  {
-    step: "03",
-    title: "Review and retry",
-    detail: "Read the report breakdown and trends, then drill the weak points.",
-  },
-];
-
-const sampleScores = [
-  { label: "Content", value: 86 },
-  { label: "Delivery", value: 79 },
-  { label: "Composure", value: 81 },
-];
-
 export default function LandingPage() {
   const [user, setUser] = useState<User | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = document.getElementById("cursor-glow");
+    if (!el) return;
+    const move = (e: PointerEvent) => {
+      el.style.transform = `translate(${e.clientX - 200}px, ${e.clientY - 200}px)`;
+      el.style.opacity = "1";
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, []);
 
   const profileLabel = useMemo(() => {
     const fullName = user?.user_metadata?.full_name;
@@ -135,8 +140,15 @@ export default function LandingPage() {
   const primaryLabel = user ? "Start a session" : "Create an account";
 
   return (
-    <main className="relative min-h-screen overflow-x-hidden text-qace-text">
-      <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-5 sm:px-6 md:px-8">
+    <main className="relative min-h-screen text-qace-text">
+      <div
+        id="cursor-glow"
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-[1] h-[400px] w-[400px] rounded-full opacity-0 transition-opacity duration-500"
+        style={{ background: "radial-gradient(closest-side, rgba(255,138,76,0.07), transparent)" }}
+      />
+      <div className={`sticky top-0 z-30 border-b transition-colors duration-300 ${scrolled ? "border-white/[0.08] bg-qace-dark/80 backdrop-blur-md" : "border-transparent"}`}>
+      <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6 md:px-8">
         <Logo />
         {user ? (
           <div className="relative flex items-center gap-2">
@@ -177,9 +189,10 @@ export default function LandingPage() {
           </div>
         )}
       </header>
+      </div>
 
-      <section className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pb-20 pt-8 sm:px-6 md:px-8 lg:min-h-[calc(100vh-88px)] lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-0">
-        <div data-reveal className="reveal space-y-6">
+      <HeroStory>
+        <div className="space-y-6">
           <h1 style={{ viewTransitionName: "hero-title" }} className="text-4xl font-medium leading-[1.1] text-white sm:text-5xl md:text-6xl">
             Practice the interview before it counts
           </h1>
@@ -197,10 +210,7 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <div data-reveal className="reveal reveal-delay-1">
-          <SessionPreview />
-        </div>
-      </section>
+      </HeroStory>
 
       <section className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6 md:px-8">
         <div data-reveal className="reveal max-w-xl">
@@ -215,7 +225,8 @@ export default function LandingPage() {
             return (
               <article key={card.title} data-reveal className="reveal rounded-xl border border-white/[0.08] bg-qace-surface p-6">
                 <Icon size={18} strokeWidth={1.5} className="text-qace-primary" />
-                <h3 className="mt-4 text-base font-medium text-white">{card.title}</h3>
+                <p className="mt-5 flex items-baseline gap-2"><span className="font-mono text-3xl font-medium text-white"><CountUp to={card.stat} /></span><span className="text-xs text-qace-faint">{card.statLabel}</span></p>
+                <h3 className="mt-3 text-base font-medium text-white">{card.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-qace-muted">{card.text}</p>
               </article>
             );
@@ -227,15 +238,7 @@ export default function LandingPage() {
         <div data-reveal className="reveal mb-8">
           <h2 className="text-2xl font-medium text-white sm:text-3xl">How a session runs</h2>
         </div>
-        <ol className="reveal-stagger-row grid gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08] md:grid-cols-3">
-          {journey.map((item) => (
-            <li key={item.title} data-reveal className="reveal bg-qace-surface p-6">
-              <p className="font-mono text-sm text-qace-primary">{item.step}</p>
-              <h3 className="mt-4 text-lg font-medium text-white">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-qace-muted">{item.detail}</p>
-            </li>
-          ))}
-        </ol>
+        <Steps />
       </section>
 
       <section className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6 md:px-8">
@@ -257,57 +260,5 @@ export default function LandingPage() {
 
       <Footer variant="marketing" />
     </main>
-  );
-}
-
-/** A sample of the report a session produces. Figures are illustrative. */
-function SessionPreview() {
-  return (
-    <div style={{ viewTransitionName: "auth-card" }} className="overflow-hidden rounded-2xl border border-white/[0.1] bg-qace-surface">
-      <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3">
-        <div className="flex items-center gap-2 text-sm text-white">
-          <span className="h-2 w-2 rounded-full bg-emerald-400" />
-          Behavioral interview
-        </div>
-        <span className="font-mono text-xs tabular-nums text-qace-faint">12:48</span>
-      </div>
-
-      <div className="space-y-5 p-5">
-        <div className="rounded-lg bg-black/25 p-4">
-          <p className="text-xs text-qace-faint">Interviewer</p>
-          <p className="mt-1.5 text-sm leading-relaxed text-white">
-            You mentioned the migration slipped a week. What did you change in how the team planned the next one?
-          </p>
-        </div>
-
-        <div className="flex items-end justify-between">
-          <div>
-            <p className="text-sm text-qace-muted">Overall score</p>
-            <p className="mt-1 font-mono text-5xl font-medium tabular-nums text-white">82</p>
-          </div>
-          <p className="pb-1.5 text-sm text-qace-muted">
-            <span className="text-emerald-400">+6</span> vs last session
-          </p>
-        </div>
-
-        <div className="space-y-3.5">
-          {sampleScores.map((row) => (
-            <div key={row.label}>
-              <div className="mb-1.5 flex justify-between text-sm">
-                <span className="text-qace-muted">{row.label}</span>
-                <span className="font-mono tabular-nums text-white">{row.value}</span>
-              </div>
-              <div className="h-1.5 rounded-full bg-white/[0.08]">
-                <div className="h-1.5 rounded-full bg-qace-primary" style={{ width: `${row.value}%` }} />
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <p className="border-t border-white/[0.08] pt-4 text-sm leading-relaxed text-qace-muted">
-          Strong pacing. Open the answer with the result, then explain how you got there.
-        </p>
-      </div>
-    </div>
   );
 }

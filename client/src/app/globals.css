@@ -204,3 +204,8 @@ button[class*="rounded"][class*="bg-qace-primary"]:hover:not(:disabled) {
   opacity: 1 !important;
   transform: none !important;
 }
+
+/* Landing: waveform bars, header on scroll */
+@keyframes wave { 0%, 100% { height: 3px; } 50% { height: 16px; } }
+.wave-bar { animation: wave 0.9s ease-in-out infinite; height: 3px; }
+@media (prefers-reduced-motion: reduce) { .wave-bar { animation: none; } }
