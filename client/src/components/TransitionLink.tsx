@@ -33,9 +33,9 @@ export default function TransitionLink({ href, onClick, ...rest }: ComponentProp
           router.push(target);
           const started = Date.now();
           const check = () => {
-            if (window.location.pathname === target || Date.now() - started > 4000) {
-              // let the new page paint before the browser snapshots it
-              requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 120)));
+            if (window.location.pathname === target || Date.now() - started > 2500) {
+              // No requestAnimationFrame here: frames are paused until this resolves.
+              setTimeout(resolve, 150);
             } else {
               setTimeout(check, 30);
             }
