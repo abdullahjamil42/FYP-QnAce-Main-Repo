@@ -159,8 +159,8 @@ export default function InteractiveNetworkBg() {
             continue;
           }
 
-          const alpha = (1 - dist / CONNECT_DISTANCE) * 0.26;
-          ctx.strokeStyle = `rgba(52, 211, 153, ${alpha})`;
+          const alpha = (1 - dist / CONNECT_DISTANCE) * 0.16;
+          ctx.strokeStyle = `rgba(232, 245, 238, ${alpha})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
@@ -173,18 +173,18 @@ export default function InteractiveNetworkBg() {
         const node = nodes[i];
 
         if (hoveredNodeIndex >= 0 && i === hoveredNodeIndex) {
-          ctx.fillStyle = "rgba(110, 231, 183, 1)";
+          ctx.fillStyle = "rgba(227, 248, 238, 1)";
           ctx.fillRect(node.x - 4.4, node.y - 4.4, 8.8, 8.8);
           continue;
         }
 
         if (connectedNodes.has(i)) {
-          ctx.fillStyle = "rgba(52, 211, 153, 0.95)";
+          ctx.fillStyle = "rgba(201, 239, 220, 0.9)";
           ctx.fillRect(node.x - 3.1, node.y - 3.1, 6.2, 6.2);
           continue;
         }
 
-        ctx.fillStyle = "rgba(52, 211, 153, 0.7)";
+        ctx.fillStyle = "rgba(201, 239, 220, 0.55)";
         ctx.fillRect(node.x - 1.7, node.y - 1.7, 3.4, 3.4);
       }
 
