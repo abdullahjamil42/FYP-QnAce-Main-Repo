@@ -89,7 +89,7 @@ export default function Steps() {
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_380px] lg:gap-16">
-      <ol ref={listRef} className="relative space-y-12 pl-8 lg:space-y-24">
+      <ol ref={listRef} className="relative flex flex-col gap-12 self-start pl-8 lg:gap-24">
         <span className="absolute left-0 top-1 bottom-1 w-px bg-white/10" aria-hidden="true" />
         <span className="absolute left-0 top-1 w-px bg-qace-primary" style={{ height: `${progress * 100}%`, maxHeight: "calc(100% - 8px)" }} aria-hidden="true" />
         {steps.map((s, i) => {
