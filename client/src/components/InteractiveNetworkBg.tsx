@@ -142,8 +142,8 @@ export default function InteractiveNetworkBg() {
       }
 
       const gradient = ctx.createLinearGradient(0, 0, width, height);
-      gradient.addColorStop(0, "rgba(14, 14, 16, 1)");
-      gradient.addColorStop(1, "rgba(14, 14, 16, 1)");
+      gradient.addColorStop(0, "rgba(5, 26, 21, 0.9)");
+      gradient.addColorStop(1, "rgba(5, 26, 21, 0.9)");
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, width, height);
 
