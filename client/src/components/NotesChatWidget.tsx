@@ -128,8 +128,8 @@ export default function NotesChatWidget({ topic, section, noteContext, resetKey 
         onClick={() => setOpen(true)}
         disabled={disabled}
         title={disabled ? "Open a note to chat" : "Ask about this section"}
-        className="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-qace-primary text-neutral-950  transition hover:bg-accent-400 disabled:cursor-not-allowed disabled:opacity-40"
-        aria-label="Open Notes Chat"
+        className="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-qace-primary text-neutral-950  transition hover:bg-accent-300 disabled:cursor-not-allowed disabled:opacity-40"
+        aria-label="Open notes chat"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -153,11 +153,11 @@ export default function NotesChatWidget({ topic, section, noteContext, resetKey 
     <div
       className="card-glow fixed bottom-6 right-6 z-40 flex h-[520px] w-[380px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/5  "
       role="dialog"
-      aria-label="Notes Chat"
+      aria-label="Notes chat"
     >
       <div className="flex items-start justify-between border-b border-white/10 px-4 py-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-white">Notes Chat</p>
+          <p className="text-sm font-semibold text-white">Notes chat</p>
           {subtitle && (
             <p className="mt-0.5 truncate text-xs text-qace-muted" title={subtitle}>
               {subtitle}
@@ -168,7 +168,7 @@ export default function NotesChatWidget({ topic, section, noteContext, resetKey 
           type="button"
           onClick={() => setOpen(false)}
           className="ml-2 rounded-md p-1 text-qace-muted transition hover:bg-white/10 hover:text-white"
-          aria-label="Close Notes Chat"
+          aria-label="Close notes chat"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -231,7 +231,7 @@ export default function NotesChatWidget({ topic, section, noteContext, resetKey 
         <button
           type="submit"
           disabled={streaming || !input.trim() || disabled}
-          className="rounded-lg bg-qace-primary px-3 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg bg-qace-primary px-3 text-sm font-semibold text-neutral-950 transition hover:bg-accent-300 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Send
         </button>

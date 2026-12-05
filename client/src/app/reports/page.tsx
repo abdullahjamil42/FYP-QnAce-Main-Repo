@@ -24,7 +24,7 @@ export default function ReportsPage() {
 
   return (
     <AppShell
-      title="Feedback Reports"
+      title="Feedback reports"
       subtitle="Open detailed report views to inspect scoring rationale, delivery metrics, and concrete improvement suggestions."
     >
       <div className="card-glow animate-fade-up overflow-hidden rounded-2xl border border-white/10 bg-white/5  ">
@@ -36,7 +36,7 @@ export default function ReportsPage() {
           sessions.map((session, index) => (
             <div key={session.id} className={index < sessions.length - 1 ? "border-b border-white/10 px-5 py-5" : "px-5 py-5"}>
               <p className="text-xs text-qace-muted">Report</p>
-              <h2 className="mt-1 text-lg font-semibold">{session.id.slice(0, 8)}</h2>
+              <h2 className="mt-1 text-base font-medium">{session.id.slice(0, 8)}</h2>
               <p className="mt-2 text-sm text-qace-muted">
                 {session.mode} · {session.difficulty} · Final score {session.final_score.toFixed(0)}
               </p>

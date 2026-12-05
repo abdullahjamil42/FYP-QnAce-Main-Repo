@@ -96,7 +96,7 @@ function CvSection({ user }: { user: User | null }) {
 
   return (
     <div className="px-5 py-5">
-      <h2 className="text-lg font-semibold">CV / Resume</h2>
+      <h2 className="text-base font-medium">CV / Resume</h2>
       <p className="mt-1 text-sm text-qace-muted">Your CV is used to personalise interview coaching and question selection.</p>
 
       {/* Current CV */}
@@ -130,7 +130,7 @@ function CvSection({ user }: { user: User | null }) {
 
       {/* Upload new CV */}
       <div className="mt-4">
-        <p className="mb-2 text-sm text-qace-muted">{existingCvUrl ? "Replace CV:" : "Upload CV:"}</p>
+        <p className="mb-2 text-sm text-qace-muted">{existingCvUrl ? "Replace CV" : "Upload CV"}</p>
         <div
           onClick={() => fileInputRef.current?.click()}
           className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-5 text-sm transition ${
@@ -168,7 +168,7 @@ function CvSection({ user }: { user: User | null }) {
           <button
             onClick={handleUpload}
             disabled={uploading}
-            className="mt-3 w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400 disabled:opacity-60"
+            className="mt-3 w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-300 disabled:opacity-60"
           >
             {uploading ? "Uploading..." : existingCvUrl ? "Replace CV" : "Upload CV"}
           </button>
@@ -199,8 +199,8 @@ export default function SettingsPage() {
 
   return (
     <AppShell
-      title="Profile & Preferences"
-      subtitle="Personalize your interview prep defaults, feedback behavior, and privacy controls."
+      title="Profile and preferences"
+      subtitle="Your CV, interview defaults and privacy controls."
     >
       <div className="card-glow animate-fade-up overflow-hidden rounded-2xl border border-white/10 bg-white/5  ">
 
@@ -209,10 +209,10 @@ export default function SettingsPage() {
           <CvSection user={user} />
         </div>
 
-        {/* Interview Defaults + Device & Privacy side by side */}
+        {/* Interview Defaults + Device and privacy side by side */}
         <div className="grid grid-cols-1 divide-y divide-white/10 md:grid-cols-2 md:divide-x md:divide-y-0">
           <div className="px-5 py-5">
-            <h2 className="text-lg font-semibold">Interview Defaults</h2>
+            <h2 className="text-base font-medium">Interview defaults</h2>
             <div className="mt-4 space-y-3 text-sm text-qace-muted">
               <label className="flex items-center justify-between rounded-lg bg-black/20 px-3 py-2">
                 <span>Default mode</span>
@@ -229,7 +229,7 @@ export default function SettingsPage() {
             </div>
           </div>
           <div className="px-5 py-5">
-            <h2 className="text-lg font-semibold">Device & Privacy</h2>
+            <h2 className="text-base font-medium">Device and privacy</h2>
             <div className="mt-4 space-y-3 text-sm text-qace-muted">
               <label className="flex items-center justify-between rounded-lg bg-black/20 px-3 py-2">
                 <span>Camera preview in lobby</span>

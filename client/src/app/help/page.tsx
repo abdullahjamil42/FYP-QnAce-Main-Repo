@@ -24,12 +24,12 @@ export default function HelpPage() {
       <div className="card-glow animate-fade-up overflow-hidden rounded-2xl border border-white/10 bg-white/5  ">
         {faqs.map((faq) => (
           <div key={faq.question} className="border-b border-white/10 px-5 py-5">
-            <h2 className="text-lg font-semibold">{faq.question}</h2>
+            <h2 className="text-base font-medium">{faq.question}</h2>
             <p className="mt-2 text-sm text-qace-muted">{faq.answer}</p>
           </div>
         ))}
         <div className="px-5 py-5">
-          <h3 className="text-lg font-semibold">Need support?</h3>
+          <h3 className="text-base font-medium">Need support?</h3>
           <p className="mt-2 text-sm text-qace-muted">For setup issues, check camera permissions, microphone input source, and backend service availability on port 8000.</p>
         </div>
       </div>

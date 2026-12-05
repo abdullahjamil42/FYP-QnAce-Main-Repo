@@ -103,17 +103,17 @@ export default function SessionLobbyPage() {
 
   return (
     <AppShell
-      title="Session Lobby"
-      subtitle="Run your pre-flight checks and enter the live interview room with confidence."
+      title="Session lobby"
+      subtitle="Check your camera, microphone and connection before you start."
       actions={
         <Link
           href="/session/live"
-          className={`rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition ${allReady
-              ? "bg-qace-primary hover:bg-accent-400"
-              : "pointer-events-none bg-slate-600 opacity-50"
+          className={`rounded-lg px-4 py-2 text-sm font-medium transition ${allReady
+              ? "bg-qace-primary text-neutral-950 hover:bg-accent-300"
+              : "pointer-events-none bg-white/10 text-qace-faint"
             }`}
         >
-          Enter Live Room
+          Enter live room
         </Link>
       }
     >
@@ -121,11 +121,11 @@ export default function SessionLobbyPage() {
 
         {/* Device Readiness */}
         <div className="border-b border-white/10 px-5 py-5">
-          <h2 className="text-lg font-semibold">Device Readiness</h2>
+          <h2 className="text-base font-medium">Device readiness</h2>
           <p className="mt-1 text-sm text-qace-muted">Validate your setup before starting to avoid interruptions.</p>
           <div className="mt-4 space-y-2">
             {checks.map((check) => (
-              <div key={check.name} className="flex items-center justify-between rounded-xl bg-black/20 px-3 py-2">
+              <div key={check.name} className="flex items-center justify-between rounded-lg bg-black/20 px-3 py-2">
                 <span className="text-sm text-qace-muted">{check.name}</span>
                 <Badge
                   tone={
@@ -143,7 +143,7 @@ export default function SessionLobbyPage() {
           </div>
 
           <div className="card-glow mt-5 rounded-xl border border-white/10 bg-black/20 p-3 text-sm">
-            <p className="text-xs text-qace-muted">Interview Configuration</p>
+            <p className="text-xs text-qace-muted">Interview configuration</p>
             <p className="mt-2 text-qace-muted">Role: <span className="text-white">{roleName}</span></p>
             <p className="text-qace-muted">Format: <span className="text-white">{typeName}</span></p>
             <p className="text-qace-muted">
@@ -157,12 +157,12 @@ export default function SessionLobbyPage() {
 
         {/* Session Notes */}
         <div className="px-5 py-5">
-          <h2 className="text-lg font-semibold">Session Notes</h2>
+          <h2 className="text-base font-medium">Session notes</h2>
           <ul className="mt-3 space-y-2 text-sm text-qace-muted">
             <li>Keep your camera at eye level and maintain natural eye contact.</li>
             <li>Take your time — there are no time limits on thinking or answering.</li>
             <li>Two interviewers will alternate questions — stay focused during transitions.</li>
-            <li>Tap &ldquo;Enter Live Room&rdquo; once your environment is quiet.</li>
+            <li>Tap &ldquo;Enter live room&rdquo; once your environment is quiet.</li>
           </ul>
           <div className="mt-5 rounded-xl border border-qace-accent/30 bg-qace-accent/10 p-3 text-sm text-qace-text">
             {setup.interviewType === "extensive"
@@ -172,7 +172,7 @@ export default function SessionLobbyPage() {
           </div>
           <div className="card-glow mt-3 rounded-xl border border-white/10 bg-black/20 p-3 text-xs text-qace-muted">
             <div className="mb-2 flex items-center justify-between">
-              <span>Backend Status</span>
+              <span>Backend status</span>
               <Badge tone={healthState === "online" ? "success" : "warning"}>
                 {healthState === "checking" ? "Checking" : healthState}
               </Badge>

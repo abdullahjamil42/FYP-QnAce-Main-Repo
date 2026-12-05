@@ -43,7 +43,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthSplitLayout
       mode="login"
-      title="Reset Password"
+      title="Reset password"
       subtitle="Enter your email address and we'll send you a reset link."
     >
       {sent ? (
@@ -75,9 +75,9 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400 disabled:opacity-60"
+              className="w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-300 disabled:opacity-60"
             >
-              {loading ? "Sending..." : "Send Reset Link"}
+              {loading ? "Sending..." : "Send reset link"}
             </button>
           </form>
           <p className="mt-4 text-center text-sm text-qace-muted">

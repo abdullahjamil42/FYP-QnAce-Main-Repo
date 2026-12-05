@@ -262,7 +262,7 @@ export default function LiveSessionRoom() {
           <button
             onClick={handleBackToLobby}
             className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-qace-muted transition hover:bg-white/10 hover:text-white"
-            title="Back to Lobby"
+            title="Back to lobby"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -320,7 +320,7 @@ export default function LiveSessionRoom() {
               {isAnswering
                 ? "Your Turn — Speak now"
                 : phaseLabel === "speaking"
-                  ? "Interviewer Speaking..."
+                  ? "Interviewer speaking..."
                   : phaseLabel === "transition"
                     ? "Moving to next question..."
                     : phaseLabel}
@@ -338,7 +338,7 @@ export default function LiveSessionRoom() {
       {/* Interview Complete Banner */}
       {interviewEnd && (
         <div className="mb-4 rounded-2xl border border-accent-400/30 bg-accent-500/10 p-4 text-center">
-          <p className="text-lg font-semibold text-accent-100">Interview Complete</p>
+          <p className="text-lg font-semibold text-accent-100">Interview complete</p>
           <p className="mt-1 text-sm text-accent-200/80">
             {interviewEnd.answered} answered, {interviewEnd.skipped} skipped out of {interviewEnd.total_questions} questions
           </p>
@@ -352,7 +352,7 @@ export default function LiveSessionRoom() {
           <div className="card-glow relative overflow-hidden rounded-3xl border border-white/10 bg-[#151517] p-3 ">
             <div className="absolute left-4 top-4 z-10 flex items-center gap-2 rounded-lg bg-black/45 px-3 py-1 text-xs">
               <span className={`h-2 w-2 rounded-full ${isConnected ? "bg-red-400 animate-pulse" : "bg-slate-400"}`} />
-              <span>{isConnected ? "Live Recording" : "Not Connected"}</span>
+              <span>{isConnected ? "Live recording" : "Not connected"}</span>
             </div>
 
             <audio ref={ttsAudioRef} autoPlay playsInline className="hidden" />
@@ -391,7 +391,7 @@ export default function LiveSessionRoom() {
                 disabled={isConnected || isConnecting}
                 className="rounded-lg bg-emerald-500 px-5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-400 disabled:opacity-40"
               >
-                {isConnecting ? "Connecting..." : "Join Interview"}
+                {isConnecting ? "Connecting..." : "Join interview"}
               </button>
               <button
                 onClick={toggleMic}
@@ -399,7 +399,7 @@ export default function LiveSessionRoom() {
                 className={`rounded-lg px-5 py-2 text-sm font-semibold text-white transition disabled:opacity-40 ${isMicEnabled ? "bg-slate-700 hover:bg-slate-600" : "bg-amber-600 hover:bg-amber-500"
                   }`}
               >
-                {isMicEnabled ? "Mic On" : "Mic Off"}
+                {isMicEnabled ? "Mic on" : "Mic off"}
               </button>
               <button
                 onClick={toggleCam}
@@ -407,13 +407,13 @@ export default function LiveSessionRoom() {
                 className={`rounded-lg px-5 py-2 text-sm font-semibold text-white transition disabled:opacity-40 ${isCamEnabled ? "bg-slate-700 hover:bg-slate-600" : "bg-amber-600 hover:bg-amber-500"
                   }`}
               >
-                {isCamEnabled ? "Cam On" : "Cam Off"}
+                {isCamEnabled ? "Cam on" : "Cam off"}
               </button>
               <button
                 onClick={() => setShowTranscriptPanel((prev) => !prev)}
-                className="rounded-lg bg-accent-600 px-5 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-500"
+                className="rounded-lg bg-accent-400 px-5 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-300"
               >
-                {showTranscriptPanel ? "Hide Transcript" : "Show Transcript"}
+                {showTranscriptPanel ? "Hide transcript" : "Show transcript"}
               </button>
               <button
                 onClick={handleDropCall}
@@ -436,7 +436,7 @@ export default function LiveSessionRoom() {
           {currentQuestion && currentQuestion.text && (
             <div className="card-glow mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 ">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold">Current Question</h2>
+                <h2 className="text-base font-semibold">Current question</h2>
                 {currentQuestion.question_type === "dsa" && (
                   <span className="rounded-lg bg-amber-500/20 px-2 py-1 text-xs text-amber-200">Coding</span>
                 )}
@@ -451,7 +451,7 @@ export default function LiveSessionRoom() {
           {/* Scores */}
           <section className="card-glow rounded-2xl border border-white/10 bg-white/5 p-4 ">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-semibold">Interview Intelligence</h2>
+              <h2 className="text-base font-semibold">Interview intelligence</h2>
               <span className="rounded-lg bg-qace-primary/20 px-2 py-1 text-xs text-accent-200">AI Analysis</span>
             </div>
             {scores ? (
@@ -472,7 +472,7 @@ export default function LiveSessionRoom() {
           {/* Emotion Badges */}
           {perception && isConnected && (
             <section className="card-glow rounded-2xl border border-white/10 bg-white/5 p-4 ">
-              <h2 className="mb-3 text-base font-semibold">Live Emotion</h2>
+              <h2 className="mb-3 text-base font-semibold">Live emotion</h2>
               <div className="space-y-2.5">
                 <AnimatedEmotionBadge label="Voice" emotion={perception.vocal_emotion}      history={perceptionHistory.vocal} />
                 <AnimatedEmotionBadge label="Face"  emotion={perception.face_emotion}       history={perceptionHistory.face} />
@@ -483,7 +483,7 @@ export default function LiveSessionRoom() {
 
           {/* Question Progress */}
           <section className="card-glow rounded-2xl border border-white/10 bg-white/5 p-4 ">
-            <h2 className="mb-3 text-base font-semibold">Question Progress</h2>
+            <h2 className="mb-3 text-base font-semibold">Question progress</h2>
             {totalQuestions > 0 && (
               <div className="mb-3 flex gap-1">
                 {Array.from({ length: totalQuestions }).map((_, i) => (
@@ -572,7 +572,7 @@ export default function LiveSessionRoom() {
 
           {/* System Timeline */}
           <section className="card-glow rounded-2xl border border-white/10 bg-white/5 p-4 ">
-            <h2 className="mb-2 text-base font-semibold">System Timeline</h2>
+            <h2 className="mb-2 text-base font-semibold">System timeline</h2>
             <div className="max-h-28 space-y-1 overflow-y-auto font-mono text-xs text-qace-muted">
               {statusLog.length === 0 ? <p>No events yet.</p> : statusLog.slice(-6).map((entry, i) => <p key={i}>{entry}</p>)}
             </div>
@@ -681,7 +681,7 @@ function getScoreBand(v: number): { label: string; color: string; bar: string } 
   if (v >= 90) return { label: "Excellent",  color: "text-accent-300",     bar: "bg-accent-400" };
   if (v >= 75) return { label: "Good",       color: "text-emerald-300", bar: "bg-emerald-400" };
   if (v >= 60) return { label: "Developing", color: "text-amber-300",   bar: "bg-amber-400" };
-  return              { label: "Needs Work", color: "text-red-300",     bar: "bg-red-400" };
+  return              { label: "Needs work", color: "text-red-300",     bar: "bg-red-400" };
 }
 
 function makeVerdict(

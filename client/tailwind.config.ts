@@ -23,6 +23,15 @@ const config: Config = {
           muted: "#9a9aa2",
           faint: "#6c6c74",
         },
+        // Tailwind's gray and slate lean blue; both resolve to the graphite ramp.
+        gray: {
+          50: "#fafafa", 100: "#ededee", 200: "#d4d4d8", 300: "#b4b4ba", 400: "#8f8f96",
+          500: "#6c6c74", 600: "#3a3a3f", 700: "#2a2a2e", 800: "#1c1c1f", 900: "#151517", 950: "#0e0e10",
+        },
+        slate: {
+          50: "#fafafa", 100: "#ededee", 200: "#d4d4d8", 300: "#b4b4ba", 400: "#8f8f96",
+          500: "#6c6c74", 600: "#3a3a3f", 700: "#2a2a2e", 800: "#1c1c1f", 900: "#151517", 950: "#0e0e10",
+        },
         // The old blue/violet scales now resolve to one warm accent so every
         // page that still names them follows the new palette.
         accent: {

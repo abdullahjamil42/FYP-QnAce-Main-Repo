@@ -7,7 +7,7 @@ const pillars = [
     text: "Help candidates practice high-stakes interviews with realistic feedback loops they can trust — anywhere, any time, without paying for a human coach.",
   },
   {
-    title: "How It Works",
+    title: "How it works",
     text: "Live conversation signals are analysed across text, voice, and facial cues, then consolidated into a single coaching report you can act on.",
   },
   {
@@ -18,7 +18,7 @@ const pillars = [
 
 const features = [
   {
-    title: "Behavioural Mock Interviews",
+    title: "Behavioural mock interviews",
     text: "Conversational AI interviewer trained on common BHV question patterns. Answers are scored on STAR structure, clarity, and impact.",
   },
   {
@@ -30,15 +30,15 @@ const features = [
     text: "Browser-based code editor with curated DSA problems, run-on-the-fly evaluation, and an AI reviewer that explains where your solution fell short.",
   },
   {
-    title: "Multimodal Feedback",
+    title: "Multimodal feedback",
     text: "Voice tone, pacing, and facial composure are tracked alongside transcript quality so you see the full delivery picture, not just the words.",
   },
   {
-    title: "Personalised Reports",
+    title: "Personalised reports",
     text: "Every session produces a downloadable report with strengths, weaknesses, transcript highlights, and concrete drills for next time.",
   },
   {
-    title: "Progress History",
+    title: "Progress history",
     text: "All sessions are saved to your profile so you can compare runs, watch trends, and prove improvement over weeks of practice.",
   },
 ];
@@ -68,7 +68,7 @@ export default function AboutPage() {
       <section className="card-glow animate-fade-up mb-6 rounded-2xl border border-white/10 bg-white/5 p-5   sm:p-7">
         <h2 className="text-xl font-semibold text-white sm:text-2xl">Why we built it</h2>
         <p className="mt-3 text-sm text-qace-muted sm:text-base">
-          Interview preparation is broken. Coaching sessions are expensive, peer
+          Interview preparation is hard to do well. Coaching sessions are expensive, peer
           mocks are inconsistent, and reading question banks does nothing for
           delivery. Q&amp;Ace closes that gap — a realistic AI interviewer that
           asks, listens, watches, and gives you feedback grounded in evidence
@@ -151,23 +151,23 @@ export default function AboutPage() {
       {/* CTA */}
       <section className="animate-fade-up-delayed-2 card-glow rounded-3xl border border-white/10 bg-white/5 p-6 text-center sm:p-8">
         <p className="text-[11px] text-qace-muted sm:text-xs">
-          Ready to try it?
+          Ready to practise?
         </p>
         <h2 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">
-          Start a mock interview in under a minute.
+          Start a mock interview
         </h2>
         <div className="mt-5 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
           <Link
             href="/setup"
-            className="rounded-lg bg-qace-primary px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400"
+            className="rounded-lg bg-qace-primary px-6 py-3 text-sm font-semibold text-neutral-950 transition hover:bg-accent-300"
           >
-            Start a Session
+            Start a session
           </Link>
           <Link
             href="/help"
             className="rounded-lg border border-white/10 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
           >
-            Read the Help Guide
+            Read the help guide
           </Link>
         </div>
       </section>

@@ -53,7 +53,7 @@ const mdComponents: Components = {
       );
     }
     return (
-      <code className="bg-accent-50 text-accent-700 px-1.5 py-0.5 rounded text-sm font-mono border border-accent-100" {...props}>
+      <code className="bg-white/5 text-accent-300 px-1.5 py-0.5 rounded text-sm font-mono border border-white/10" {...props}>
         {children}
       </code>
     );
@@ -67,7 +67,7 @@ const mdComponents: Components = {
       ? "bg-amber-50 border-amber-400"
       : isTip
       ? "bg-green-50 border-green-400"
-      : "bg-accent-50 border-accent-400";
+      : "bg-white/5 border-accent-400";
     return (
       <div className={`my-4 rounded-xl border-l-4 px-5 py-3 ${bg} not-prose`}>
         <p className="text-sm leading-relaxed text-gray-800">{children}</p>
@@ -77,7 +77,7 @@ const mdComponents: Components = {
   // Large section heading (## → h2)
   h2({ children }) {
     return (
-      <h2 className="flex items-center gap-2 text-xl font-semibold text-accent-700 mt-8 mb-3 pb-2 border-b-2 border-accent-100 not-prose">
+      <h2 className="flex items-center gap-2 text-xl font-semibold text-accent-300 mt-8 mb-3 pb-2 border-b-2 border-white/10 not-prose">
         {children}
       </h2>
     );
@@ -409,35 +409,35 @@ export default function PracticePage() {
 
   return (
     <AppShell
-      title="Prepare and Practice"
-      subtitle="Pick a topic, Access Notes, attempt MCQs, and track your learning progress feedback."
+      title="Prepare and practice"
+      subtitle="Read study notes or take topic quizzes."
       actions={
-        <Link href="/session/live" className="rounded-lg border border-gray-700/50 bg-accent-600  px-5 py-2.5 text-sm font-semibold text-gray-300 transition hover:bg-gray-700/60 hover:text-neutral-950">
-          Start Full Mock
+        <Link href="/session/live" className="rounded-lg bg-accent-400 px-4 py-2 text-sm font-medium text-neutral-950 transition hover:bg-accent-300">
+          Start full mock
         </Link>
       }
     >
       <div className="flex justify-center mb-6">
-        <div className="bg-gray-800/60  border border-gray-700/50 rounded-full p-1 flex gap-1">
+        <div className="bg-gray-800/60  border border-white/10 rounded-xl p-1 flex gap-1">
           <button
             onClick={() => setMode("study")}
             className={`px-6 py-2 rounded-lg text-sm font-semibold transition-all ${
               mode === "study"
-                ? "bg-accent-600 text-neutral-950 "
-                : "text-gray-400 hover:text-gray-200 hover:bg-gray-700/60"
+                ? "bg-white/10 text-white"
+                : "text-gray-400 hover:text-gray-200 hover:bg-white/5"
             }`}
           >
-            Study Notes
+            Study notes
           </button>
           <button
             onClick={() => setMode("quiz")}
             className={`px-6 py-2 rounded-lg text-sm font-semibold transition-all ${
               mode === "quiz"
-                ? "bg-accent-600 text-neutral-950 "
-                : "text-gray-400 hover:text-gray-200 hover:bg-gray-700/60"
+                ? "bg-white/10 text-white"
+                : "text-gray-400 hover:text-gray-200 hover:bg-white/5"
             }`}
           >
-            Quiz Catalog
+            Quiz catalog
           </button>
         </div>
       </div>
@@ -450,13 +450,13 @@ export default function PracticePage() {
             ) : (
               <>
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-semibold">Topic Catalog</h3>
+                  <h3 className="text-base font-semibold">Topic catalog</h3>
                   <Badge>{catalogTopics.length} topics</Badge>
                 </div>
                 <div className="mt-4 grid gap-2 md:grid-cols-2 lg:grid-cols-3">
                   <button
                     onClick={() => openTopicConfig(MIXED_TOPIC_ID)}
-                    className="rounded-lg border border-accent-300/40 bg-accent-500/10 px-3 py-2 text-left transition hover:bg-accent-500/20"
+                    className="rounded-lg border border-accent-300/40 bg-accent-500/10 px-3 py-2 text-left transition hover:bg-accent-300/20"
                   >
                     <p className="text-sm font-semibold text-white">Mix (All Topics)</p>
                     <p className="text-xs text-qace-muted">Balanced random mix from all topics</p>
@@ -600,7 +600,7 @@ export default function PracticePage() {
                         : "border-white/10 bg-white/5 text-qace-muted hover:bg-white/10 hover:text-white"
                     }`}
                   >
-                    <p className="font-semibold">After Each Question</p>
+                    <p className="font-semibold">After each question</p>
                     <p className="text-xs text-qace-muted">See explanation immediately</p>
                   </button>
                   <button
@@ -611,7 +611,7 @@ export default function PracticePage() {
                         : "border-white/10 bg-white/5 text-qace-muted hover:bg-white/10 hover:text-white"
                     }`}
                   >
-                    <p className="font-semibold">At the End</p>
+                    <p className="font-semibold">At the end</p>
                     <p className="text-xs text-qace-muted">Review all answers together</p>
                   </button>
                 </div>
@@ -628,7 +628,7 @@ export default function PracticePage() {
                         : "border-white/10 bg-white/5 text-qace-muted hover:bg-white/10 hover:text-white"
                     }`}
                   >
-                    <p className="font-semibold">Per Question</p>
+                    <p className="font-semibold">Per question</p>
                     <p className="text-xs text-qace-muted">20s each</p>
                   </button>
                   <button
@@ -639,7 +639,7 @@ export default function PracticePage() {
                         : "border-white/10 bg-white/5 text-qace-muted hover:bg-white/10 hover:text-white"
                     }`}
                   >
-                    <p className="font-semibold">Total Time</p>
+                    <p className="font-semibold">Total time</p>
                     <p className="text-xs text-qace-muted">{Math.floor(selectedQuestionCount * 20 / 60)}m {(selectedQuestionCount * 20) % 60}s</p>
                   </button>
                   <button
@@ -695,7 +695,7 @@ export default function PracticePage() {
                     setStartedAt(new Date().toISOString());
                     setQuizConfigNotice("");
                   }}
-                  className="mt-4 w-full rounded-lg bg-qace-primary px-4 py-3 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400"
+                  className="mt-4 w-full rounded-lg bg-qace-primary px-4 py-3 text-sm font-semibold text-neutral-950 transition hover:bg-accent-300"
                 >
                   Start Quiz
                 </button>
@@ -722,7 +722,7 @@ export default function PracticePage() {
                     onClick={() => void handleSelectFolder(t.folder)}
                     className={`h-9 rounded-lg text-xs font-medium text-center transition-all px-2 leading-tight ${
                       selectedFolder === t.folder
-                        ? "bg-accent-600 text-neutral-950 "
+                        ? "bg-accent-400 text-neutral-950 "
                         : "text-gray-400 hover:text-gray-200 hover:bg-gray-700/60 bg-gray-700/30"
                     }`}
                   >{t.label}</button>
@@ -749,7 +749,7 @@ export default function PracticePage() {
                         onClick={() => void handleSelectStudyTopic(f.path)}
                         className={`md:w-full text-left px-3 md:px-4 py-1.5 md:py-2.5 text-xs md:text-sm rounded-lg md:rounded-none transition-all md:border-l-2 ${
                           selectedStudyTopic === f.path
-                            ? "bg-accent-600/30 text-accent-400 font-semibold md:border-accent-500"
+                            ? "bg-accent-400/30 text-accent-400 font-semibold md:border-accent-500"
                             : "text-gray-400 hover:text-gray-200 hover:bg-gray-700/40 md:border-transparent"
                         }`}
                       >
@@ -769,7 +769,7 @@ export default function PracticePage() {
                 ) : selectedStudyTopic && notes[selectedStudyTopic] ? (
                   <>
                     <div className="bg-white text-gray-900 rounded-2xl shadow-2xl px-4 py-5 sm:px-8 sm:py-7">
-                      <h2 className="text-2xl font-extrabold text-accent-700 mb-6 pb-3 border-b-2 border-accent-100 tracking-tight">
+                      <h2 className="text-2xl font-semibold text-accent-300 mb-6 pb-3 border-b-2 border-white/10">
                         {folderFiles.find((f) => f.path === selectedStudyTopic)?.label ?? ""}
                       </h2>
                       <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
@@ -871,9 +871,9 @@ export default function PracticePage() {
               <button
                 onClick={nextOrFinish}
                 disabled={!selectedOptionId}
-                className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-300 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {currentIndex >= questions.length - 1 ? "Finish Quiz" : "Next Question"}
+                {currentIndex >= questions.length - 1 ? "Finish quiz" : "Next question"}
               </button>
               <button
                 onClick={() => setQuizState("topic-selection")}
@@ -885,7 +885,7 @@ export default function PracticePage() {
           </GlassCard>
 
           <GlassCard className="animate-fade-up-delayed">
-            <h3 className="text-sm font-semibold text-qace-muted">Session Progress</h3>
+            <h3 className="text-sm font-semibold text-qace-muted">Session progress</h3>
             <div className="mt-4 space-y-4">
               <ProgressRow
                 label="Completion"
@@ -900,7 +900,7 @@ export default function PracticePage() {
       {mode === "quiz" && quizState === "completed" && lastAttempt ? (
         <section className="grid gap-4 lg:grid-cols-[2fr_1fr]">
           <GlassCard className="animate-fade-up">
-            <p className="text-xs text-qace-muted">Quiz Complete</p>
+            <p className="text-xs text-qace-muted">Quiz complete</p>
             <h2 className="mt-2 text-2xl font-semibold">Score: {lastAttempt.score_percent.toFixed(0)}%</h2>
             <p className="mt-2 text-sm text-qace-muted">
               Correct answers: {lastAttempt.correct_answers}/{lastAttempt.total_questions}
@@ -912,7 +912,7 @@ export default function PracticePage() {
             </div>
 
             <div className="mt-5 space-y-3">
-              <p className="text-sm font-semibold text-white">Answer Review</p>
+              <p className="text-sm font-semibold text-white">Answer review</p>
               {questions
                 .map((question, index) => ({ question, index }))
                 .map(({ question, index }) => {
@@ -943,7 +943,7 @@ export default function PracticePage() {
                             <span className="font-semibold">{option.id.toUpperCase()}.</span> {option.text}
                             {isSelected && isCorrectOption ? <span className="ml-2 font-semibold">✓</span> : null}
                             {isSelected && !isCorrectOption ? <span className="ml-2 font-semibold">✕</span> : null}
-                            {!isSelected && isCorrectOption ? <span className="ml-2 text-xs font-semibold">Correct Answer</span> : null}
+                            {!isSelected && isCorrectOption ? <span className="ml-2 text-xs font-semibold">Correct answer</span> : null}
                           </div>
                         );
                       })}
@@ -966,7 +966,7 @@ export default function PracticePage() {
             <div className="mt-5 flex flex-wrap gap-3">
               <button
                 onClick={retakeTopic}
-                className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400"
+                className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-300"
               >
                 Retake Topic
               </button>
@@ -980,7 +980,7 @@ export default function PracticePage() {
           </GlassCard>
 
           <GlassCard className="animate-fade-up-delayed">
-            <h3 className="text-sm font-semibold text-qace-muted">Recent Attempts</h3>
+            <h3 className="text-sm font-semibold text-qace-muted">Recent attempts</h3>
             <div className="mt-3 space-y-2">
               {recentAttempts.length === 0 ? (
                 <p className="text-sm text-qace-muted">No attempts yet.</p>

@@ -150,21 +150,21 @@ export default function SessionSummaryPage() {
 
   return (
     <AppShell
-      title="Session Summary"
-      subtitle="A concise review of your latest interview run, with strengths, improvement areas, and AI coaching."
+      title="Session summary"
+      subtitle="Scores, strengths and areas to improve from your latest interview."
       actions={
         <div className="flex gap-2">
           <Link
             href={session ? `/reports/${session.id}` : "/reports"}
-            className="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold transition hover:bg-white/10"
+            className="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium transition hover:bg-white/10"
           >
-            Full Report
+            Full report
           </Link>
           <Link
             href="/setup"
-            className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400"
+            className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-medium text-neutral-950 transition hover:bg-accent-300"
           >
-            New Interview
+            New interview
           </Link>
         </div>
       }
@@ -172,8 +172,8 @@ export default function SessionSummaryPage() {
       {/* Scores Overview */}
       <section className="grid gap-4 lg:grid-cols-3">
         <GlassCard className="animate-fade-up lg:col-span-1">
-          <p className="text-sm text-qace-muted">Overall Score</p>
-          <p className="mt-2 text-5xl font-semibold text-qace-accent">
+          <p className="text-sm text-qace-muted">Overall score</p>
+          <p className="mt-3 text-4xl font-medium tabular-nums text-qace-accent">
             {session ? session.final_score.toFixed(0) : "-"}
           </p>
           <p className="mt-2 text-sm text-qace-muted">
@@ -185,9 +185,9 @@ export default function SessionSummaryPage() {
         </GlassCard>
 
         <GlassCard className="animate-fade-up-delayed lg:col-span-2">
-          <h2 className="mb-3 text-lg font-semibold">Dimension Scores</h2>
+          <h2 className="mb-3 text-base font-medium">Dimension scores</h2>
           <div className="space-y-3">
-            <ProgressRow label="Content Quality" value={session?.content_score ?? 0} hint="Measures relevance and structure quality." />
+            <ProgressRow label="Content quality" value={session?.content_score ?? 0} hint="Measures relevance and structure quality." />
             <ProgressRow label="Delivery" value={session?.delivery_score ?? 0} hint="Measures pace, clarity, and communication polish." />
             <ProgressRow label="Composure" value={session?.composure_score ?? 0} hint="Measures confidence and non-verbal steadiness." />
           </div>
@@ -197,23 +197,23 @@ export default function SessionSummaryPage() {
       {/* Session Stats */}
       <section className="mt-4">
         <GlassCard className="animate-fade-up-delayed">
-          <h3 className="mb-3 text-lg font-semibold">Session Statistics</h3>
+          <h3 className="mb-3 text-base font-medium">Session statistics</h3>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <StatCard label="Responses" value={String(transcriptCount)} />
-            <StatCard label="Total Words" value={String(totalWords)} />
+            <StatCard label="Total words" value={String(totalWords)} />
             <StatCard label="Avg WPM" value={avgWpm > 0 ? String(avgWpm) : "-"} />
-            <StatCard label="Filler Words" value={String(totalFillers)} />
+            <StatCard label="Filler words" value={String(totalFillers)} />
           </div>
           {session?.latest_perception && (
             <div className="mt-4 flex flex-wrap gap-2">
-              <span className="rounded-lg bg-accent-500/15 px-3 py-1 text-xs text-accent-200">
+              <span className="rounded-md border border-white/10 px-2.5 py-1 text-xs text-qace-muted">
                 Voice: <span className="capitalize font-medium">{session.latest_perception.vocal_emotion}</span>
               </span>
-              <span className="rounded-lg bg-accent-500/15 px-3 py-1 text-xs text-accent-200">
+              <span className="rounded-md border border-white/10 px-2.5 py-1 text-xs text-qace-muted">
                 Face: <span className="capitalize font-medium">{session.latest_perception.face_emotion}</span>
               </span>
-              <span className="rounded-lg bg-emerald-500/15 px-3 py-1 text-xs text-emerald-200">
-                Text Quality: <span className="capitalize font-medium">{session.latest_perception.text_quality_label}</span>
+              <span className="rounded-md border border-white/10 px-2.5 py-1 text-xs text-qace-muted">
+                Text quality: <span className="capitalize font-medium">{session.latest_perception.text_quality_label}</span>
               </span>
             </div>
           )}
@@ -223,8 +223,9 @@ export default function SessionSummaryPage() {
       {/* Strengths / Opportunities */}
       <section className="mt-4 grid gap-4 md:grid-cols-2">
         <GlassCard className="animate-fade-up-delayed">
-          <h3 className="text-lg font-semibold">Strengths</h3>
+          <h3 className="text-base font-medium">Strengths</h3>
           <ul className="mt-3 space-y-2 text-sm text-qace-muted">
+            {strengths.length === 0 && <li className="text-qace-faint">Appears after your first session</li>}
             {strengths.map((item) => (
               <li key={item} className="flex gap-2">
                 <span className="text-emerald-400">+</span>
@@ -235,8 +236,9 @@ export default function SessionSummaryPage() {
         </GlassCard>
 
         <GlassCard className="animate-fade-up-delayed-2">
-          <h3 className="text-lg font-semibold">Areas to Improve</h3>
+          <h3 className="text-base font-medium">Areas to improve</h3>
           <ul className="mt-3 space-y-2 text-sm text-qace-muted">
+            {opportunities.length === 0 && <li className="text-qace-faint">Appears after your first session</li>}
             {opportunities.map((item) => (
               <li key={item} className="flex gap-2">
                 <span className="text-amber-400">!</span>
@@ -251,7 +253,7 @@ export default function SessionSummaryPage() {
       {session?.transcript_events && session.transcript_events.length > 0 && (
         <section className="mt-4">
           <GlassCard className="animate-fade-up-delayed-2">
-            <h3 className="mb-3 text-lg font-semibold">Response Timeline</h3>
+            <h3 className="mb-3 text-base font-medium">Response timeline</h3>
             <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
               {session.transcript_events.map((t, i) => (
                 <div key={i} className="rounded-xl border border-white/10 bg-black/20 px-3 py-2.5">
@@ -274,7 +276,7 @@ export default function SessionSummaryPage() {
       {session?.per_question_scores && session.per_question_scores.length > 0 && (
         <section className="mt-4">
           <GlassCard className="animate-fade-up-delayed-2">
-            <h3 className="mb-1 text-lg font-semibold">Question-by-Question Scores</h3>
+            <h3 className="mb-1 text-base font-medium">Question-by-Question Scores</h3>
             <p className="mb-3 text-xs text-qace-muted">
               Total score is the average across all questions answered.
             </p>
@@ -286,7 +288,7 @@ export default function SessionSummaryPage() {
                       <span className="mr-2 text-xs text-qace-muted">Q{q.index + 1}</span>
                       {q.question}
                     </p>
-                    <span className="shrink-0 text-xl font-semibold text-qace-accent">{q.score.toFixed(0)}</span>
+                    <span className="shrink-0 text-lg font-medium tabular-nums text-white">{q.score.toFixed(0)}</span>
                   </div>
                   <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-qace-muted">
                     <span>Content <span className="text-white font-medium">{q.content.toFixed(0)}</span></span>
@@ -303,12 +305,12 @@ export default function SessionSummaryPage() {
       {/* Scoring Explanation */}
       <section className="mt-4">
         <GlassCard className="animate-fade-up-delayed-2">
-          <h3 className="mb-3 text-lg font-semibold">How Your Score is Calculated</h3>
+          <h3 className="mb-3 text-base font-medium">How your score is calculated</h3>
           <div className="space-y-3 text-sm">
             <div className="rounded-xl border border-white/10 bg-black/20 px-4 py-3">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-white">Content Quality</span>
-                <span className="text-qace-accent font-semibold">70%</span>
+                <span className="font-semibold text-white">Content quality</span>
+                <span className="font-mono text-qace-muted">70%</span>
               </div>
               <p className="mt-1 text-qace-muted text-xs">
                 Measures how well your answer addresses the question. Based on LLM text quality analysis — relevance, structure, and depth.
@@ -317,7 +319,7 @@ export default function SessionSummaryPage() {
             <div className="rounded-xl border border-white/10 bg-black/20 px-4 py-3">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-white">Delivery</span>
-                <span className="text-qace-accent font-semibold">20%</span>
+                <span className="font-mono text-qace-muted">20%</span>
               </div>
               <p className="mt-1 text-qace-muted text-xs">
                 Measures speaking pace and clarity. Ideal pace is 130–160 WPM. Penalty for filler words (um, uh, like). Also factors in vocal acoustic confidence.
@@ -326,7 +328,7 @@ export default function SessionSummaryPage() {
             <div className="rounded-xl border border-white/10 bg-black/20 px-4 py-3">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-white">Composure</span>
-                <span className="text-qace-accent font-semibold">10%</span>
+                <span className="font-mono text-qace-muted">10%</span>
               </div>
               <p className="mt-1 text-qace-muted text-xs">
                 Measures on-camera confidence. Combines eye contact (60%), natural blink rate near 17.5/min (25%), and positive emotional expression (15%).
@@ -343,7 +345,7 @@ export default function SessionSummaryPage() {
       <section className="mt-4">
         <GlassCard className="animate-fade-up-delayed-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold">AI Coach</h3>
+            <h3 className="text-base font-medium">AI Coach</h3>
             <div className="flex items-center gap-3">
               {coachingStatus === "loading" || coachingStatus === "streaming" ? (
                 <span className="flex items-center gap-2 text-xs text-qace-muted">
@@ -358,9 +360,9 @@ export default function SessionSummaryPage() {
               {!showCoaching && coachingStatus === "idle" && (
                 <button
                   onClick={startCoaching}
-                  className="rounded-lg bg-qace-primary px-4 py-1.5 text-xs font-semibold text-neutral-950 transition hover:bg-accent-400"
+                  className="rounded-lg bg-qace-primary px-4 py-1.5 text-xs font-semibold text-neutral-950 transition hover:bg-accent-300"
                 >
-                  Start Coaching
+                  Start coaching
                 </button>
               )}
             </div>
@@ -390,14 +392,14 @@ export default function SessionSummaryPage() {
       {/* Next Steps */}
       <section className="mt-4">
         <GlassCard className="animate-fade-up-delayed-2">
-          <h3 className="mb-3 text-lg font-semibold">Next Steps</h3>
+          <h3 className="mb-3 text-base font-medium">Next steps</h3>
           <div className="grid gap-3 sm:grid-cols-3">
             <Link
               href="/setup"
               className="rounded-xl border border-white/10 bg-black/20 p-4 text-center transition hover:border-qace-accent/40 hover:bg-qace-accent/10"
             >
               <Glyph name="🎯" className="mx-auto" />
-              <p className="mt-2 text-sm font-semibold">Retry Interview</p>
+              <p className="mt-2 text-sm font-semibold">Retry interview</p>
               <p className="mt-1 text-xs text-qace-muted">Try again with the same or different settings</p>
             </Link>
             <Link
@@ -413,7 +415,7 @@ export default function SessionSummaryPage() {
               className="rounded-xl border border-white/10 bg-black/20 p-4 text-center transition hover:border-accent-400/40 hover:bg-accent-400/10"
             >
               <Glyph name="📊" className="mx-auto" />
-              <p className="mt-2 text-sm font-semibold">View History</p>
+              <p className="mt-2 text-sm font-semibold">View history</p>
               <p className="mt-1 text-xs text-qace-muted">Track your progress across sessions</p>
             </Link>
           </div>

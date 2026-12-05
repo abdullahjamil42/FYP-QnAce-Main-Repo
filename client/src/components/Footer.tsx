@@ -24,6 +24,17 @@ export default function Footer({ variant = "app" }: FooterProps) {
   const year = new Date().getFullYear();
   const wide = variant === "marketing";
 
+  if (!wide) {
+    return (
+      <footer className="relative z-10 mt-12 border-t border-white/[0.08]">
+        <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between px-4 py-4 text-xs text-qace-faint sm:px-6 lg:px-10">
+          <span>&copy; {year} Q&amp;Ace</span>
+          <span>Final year project</span>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="relative z-10 mt-16 border-t border-white/[0.08]">
       <div className={`mx-auto w-full px-4 py-10 sm:px-6 ${wide ? "max-w-6xl md:px-8" : "max-w-[1280px] lg:px-10"}`}>

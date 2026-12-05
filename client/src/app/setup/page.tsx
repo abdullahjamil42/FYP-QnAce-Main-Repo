@@ -16,6 +16,14 @@ const difficulties = [
   { id: "Hard", title: "Hard", description: "Advanced — complex algorithms and optimizations.", icon: "🔴" },
 ];
 
+function Radio({ on }: { on: boolean }) {
+  return (
+    <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${on ? "border-qace-primary" : "border-white/20"}`}>
+      {on && <span className="h-2 w-2 rounded-full bg-qace-primary" />}
+    </span>
+  );
+}
+
 export default function SetupPage() {
   const router = useRouter();
   const [jobRole, setJobRole] = useState("software_engineer");
@@ -66,23 +74,23 @@ export default function SetupPage() {
 
   return (
     <AppShell
-      title="Interview Setup"
+      title="Interview setup"
       subtitle="Choose your target role and interview format."
       actions={
         roundType === "verbal" ? (
           <Link
             href="/session/lobby"
-            className="rounded-lg bg-qace-primary px-5 py-2.5 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400"
+            className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-medium text-neutral-950 transition hover:bg-accent-300"
           >
-            Continue to Lobby
+            Continue to lobby
           </Link>
         ) : (
           <button
             onClick={handleStartCoding}
             disabled={startingCoding}
-            className="rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-amber-400 disabled:opacity-50"
+            className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-medium text-neutral-950 transition hover:bg-accent-300 disabled:opacity-50"
           >
-            {startingCoding ? "Loading..." : "Start Coding"}
+            {startingCoding ? "Loading..." : "Start coding"}
           </button>
         )
       }
@@ -92,7 +100,7 @@ export default function SetupPage() {
 
         {/* Job Role */}
         <div className="border-b border-white/10 px-5 py-5">
-          <h2 className="mb-3 text-lg font-semibold">Select Job Role</h2>
+          <h2 className="mb-3 text-base font-medium">Select job role</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {jobRoles.map((role) => (
               <button
@@ -107,7 +115,7 @@ export default function SetupPage() {
               >
                 <div className="flex items-center justify-between">
                   <Glyph name={role.icon} />
-                  {jobRole === role.id && <Badge tone="success">Selected</Badge>}
+                  <Radio on={jobRole === role.id} />
                 </div>
                 <h3 className="mt-2 text-sm font-semibold">{role.title}</h3>
                 <p className="mt-1 text-xs text-qace-muted">{role.description}</p>
@@ -118,7 +126,7 @@ export default function SetupPage() {
 
         {/* Interview Round */}
         <div className="border-b border-white/10 px-5 py-5">
-          <h2 className="mb-3 text-lg font-semibold">Interview Round</h2>
+          <h2 className="mb-3 text-base font-medium">Interview round</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {roundTypes.map((rt) => (
               <button
@@ -134,9 +142,9 @@ export default function SetupPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Glyph name={rt.icon} />
-                    <h3 className="text-lg font-semibold">{rt.title}</h3>
+                    <h3 className="text-base font-medium">{rt.title}</h3>
                   </div>
-                  {roundType === rt.id && <Badge tone="success">Selected</Badge>}
+                  <Radio on={roundType === rt.id} />
                 </div>
                 <p className="mt-2 text-sm text-qace-muted">{rt.description}</p>
               </button>
@@ -147,7 +155,7 @@ export default function SetupPage() {
         {/* Verbal → Interview Format */}
         {roundType === "verbal" && (
           <div className="border-b border-white/10 px-5 py-5">
-            <h2 className="mb-3 text-lg font-semibold">Interview Format</h2>
+            <h2 className="mb-3 text-base font-medium">Interview format</h2>
             <div className="grid gap-4 md:grid-cols-2">
               {interviewTypes.map((type) => (
                 <button
@@ -161,14 +169,14 @@ export default function SetupPage() {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-semibold">{type.title}</h3>
-                    {interviewType === type.id && <Badge tone="success">Selected</Badge>}
+                    <h3 className="text-base font-medium">{type.title}</h3>
+                    <Radio on={interviewType === type.id} />
                   </div>
                   <p className="mt-2 text-sm text-qace-muted">{type.description}</p>
                   <div className="mt-3 flex items-center gap-3 text-xs text-qace-muted">
                     <span>{type.durationMinutes > 0 ? `${type.durationMinutes} min` : "No limit"}</span>
                     <span>~{type.questionCount} questions</span>
-                    {type.id === "extensive" && <Badge tone="warning">Emotion Analysis</Badge>}
+                    {type.id === "extensive" && <Badge tone="warning">Emotion analysis</Badge>}
                   </div>
                 </button>
               ))}
@@ -179,7 +187,7 @@ export default function SetupPage() {
         {/* Coding → Difficulty Selection */}
         {roundType === "coding" && (
           <div className="border-b border-white/10 px-5 py-5">
-            <h2 className="mb-3 text-lg font-semibold">Problem Difficulty</h2>
+            <h2 className="mb-3 text-base font-medium">Problem difficulty</h2>
             <div className="grid gap-4 md:grid-cols-3">
               {difficulties.map((d) => (
                 <button
@@ -195,9 +203,9 @@ export default function SetupPage() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Glyph name={d.icon} />
-                      <h3 className="text-lg font-semibold">{d.title}</h3>
+                      <h3 className="text-base font-medium">{d.title}</h3>
                     </div>
-                    {codingDifficulty === d.id && <Badge tone="success">Selected</Badge>}
+                    <Radio on={codingDifficulty === d.id} />
                   </div>
                   <p className="mt-2 text-sm text-qace-muted">{d.description}</p>
                 </button>
@@ -208,7 +216,7 @@ export default function SetupPage() {
 
         {/* Session Preview */}
         <div className="px-5 py-5">
-          <p className="mb-3 text-xs font-semibold text-qace-muted">Session Preview</p>
+          <p className="mb-3 text-xs font-semibold text-qace-muted">Session preview</p>
           <div className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
             <div>
               <p className="text-xs text-qace-muted">Role</p>

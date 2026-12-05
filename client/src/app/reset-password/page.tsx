@@ -62,7 +62,7 @@ export default function ResetPasswordPage() {
     return (
       <AuthSplitLayout
         mode="login"
-        title="Reset Password"
+        title="Reset password"
         subtitle="Verifying your reset link…"
       >
         <p className="text-center text-sm text-qace-muted">Please wait…</p>
@@ -73,7 +73,7 @@ export default function ResetPasswordPage() {
   return (
     <AuthSplitLayout
       mode="login"
-      title="Set New Password"
+      title="Set new password"
       subtitle="Choose a strong password — at least 8 characters."
     >
       <form className="space-y-4" onSubmit={handleSubmit}>
@@ -104,9 +104,9 @@ export default function ResetPasswordPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400 disabled:opacity-60"
+          className="w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-300 disabled:opacity-60"
         >
-          {loading ? "Updating…" : "Update Password"}
+          {loading ? "Updating…" : "Update password"}
         </button>
       </form>
     </AuthSplitLayout>

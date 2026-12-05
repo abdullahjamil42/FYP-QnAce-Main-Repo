@@ -156,8 +156,8 @@ function LoginForm() {
         {error && error !== "email_not_confirmed" ? (
           <p className="text-sm text-red-300">{error}</p>
         ) : null}
-        <button type="submit" disabled={loading} className="w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400 disabled:opacity-60">
-          {loading ? "Signing in..." : "Sign In"}
+        <button type="submit" disabled={loading} className="w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-300 disabled:opacity-60">
+          {loading ? "Signing in..." : "Sign in"}
         </button>
       </form>
       <p className="mt-4 text-center text-sm text-qace-muted">

@@ -25,10 +25,10 @@ export default function HistoryPage() {
 
   return (
     <AppShell
-      title="Practice History"
+      title="Practice history"
       subtitle="Review previous interview sessions, compare progress, and reopen detailed reports for each run."
       actions={
-        <Link href="/session/live" className="rounded-lg bg-qace-primary px-5 py-2.5 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400">
+        <Link href="/session/live" className="rounded-lg bg-qace-primary px-4 py-2 text-sm font-medium text-neutral-950 transition hover:bg-accent-300">
           New Session
         </Link>
       }

@@ -124,12 +124,12 @@ export default function SignupPage() {
   return (
     <AuthSplitLayout
       mode="signup"
-      title="Create Account"
+      title="Create account"
       subtitle="Set up your profile to save sessions, unlock trends, and receive personalized interview coaching."
     >
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div>
-          <label className="mb-1 block text-sm text-qace-muted">Full Name</label>
+          <label className="mb-1 block text-sm text-qace-muted">Full name</label>
           <input
             type="text"
             placeholder="Your name"
@@ -207,9 +207,9 @@ export default function SignupPage() {
         <button
           type="submit"
           disabled={loading || !cvFile}
-          className="w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-400 disabled:opacity-60"
+          className="w-full rounded-lg bg-qace-primary px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-300 disabled:opacity-60"
         >
-          {loading ? "Creating account..." : "Create Account"}
+          {loading ? "Creating account..." : "Create account"}
         </button>
       </form>
       <p className="mt-4 text-center text-sm text-qace-muted">
