@@ -28,7 +28,7 @@ export default function SimliAvatar({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const backdropRef = useRef<HTMLVideoElement>(null);
+  const [bg, setBg] = useState<string | null>(null);
   const clientRef = useRef<SimliClient | null>(null);
   const attachedRef = useRef<MediaStreamTrack | null>(null);
   const [started, setStarted] = useState(false);
@@ -97,25 +97,37 @@ export default function SimliAvatar({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [started, track]);
 
-  // The square avatar leaves bars on a wide tile; fill them with a blurred copy of the same video.
+  // The avatar backdrop is one flat color: sample it from the top-left corner of the video and
+  // fill the whole tile with it, so the bars beside the square picture look like part of it.
   useEffect(() => {
-    const src = videoRef.current;
-    const back = backdropRef.current;
-    if (!live || !src || !back) return;
-    back.srcObject = src.srcObject;
-    void back.play().catch(() => {});
+    if (!live) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const sample = () => {
+      const v = videoRef.current;
+      if (!ctx || !v || !v.videoWidth) return;
+      try {
+        const n = Math.max(4, Math.round(v.videoWidth * 0.02));
+        ctx.drawImage(v, 2, 2, n, n, 0, 0, 1, 1);
+        const d = ctx.getImageData(0, 0, 1, 1).data;
+        setBg(`rgb(${d[0]}, ${d[1]}, ${d[2]})`);
+      } catch {
+        /* video not readable yet */
+      }
+    };
+    sample();
+    const id = window.setInterval(sample, 1000);
+    return () => window.clearInterval(id);
   }, [live]);
 
   return (
     <>
       {!live && fallback}
-      <video
-        ref={backdropRef}
-        autoPlay
-        playsInline
-        muted
+      <div
         aria-hidden="true"
-        className={`absolute inset-0 h-full w-full scale-125 object-cover blur-3xl transition-opacity duration-300 ${live ? "opacity-100" : "opacity-0"}`}
+        className={`absolute inset-0 transition-opacity duration-300 ${live ? "opacity-100" : "opacity-0"}`}
+        style={{ backgroundColor: bg ?? "transparent" }}
       />
       <video
         ref={videoRef}
@@ -124,6 +136,7 @@ export default function SimliAvatar({
         muted
         aria-hidden="true"
         className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ${live ? "opacity-100" : "opacity-0"}`}
+        style={{ maskImage: "linear-gradient(to right, transparent, #000 4%, #000 96%, transparent)", WebkitMaskImage: "linear-gradient(to right, transparent, #000 4%, #000 96%, transparent)" }}
       />
       <audio ref={audioRef} autoPlay />
     </>
