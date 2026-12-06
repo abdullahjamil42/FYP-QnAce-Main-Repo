@@ -1,6 +1,8 @@
 "use client";
 
-import Glyph from "@/components/Glyph";
+import {
+  AudioLines, Camera, CameraOff, ChevronLeft, Mic, MicOff, PanelRight, PhoneOff, Square, User,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDataChannel, type PerceptionEvent, type TranscriptEvent } from "@/hooks/useDataChannel";
@@ -81,7 +83,9 @@ export default function LiveSessionRoom() {
 
   const startedAtRef = useRef<string | null>(null);
   const isSavingRef = useRef(false);
-  const [showTranscriptPanel, setShowTranscriptPanel] = useState(true);
+  const [showTranscriptPanel, setShowTranscriptPanel] = useState(false);
+  const [panelTab, setPanelTab] = useState<"transcript" | "insights" | "questions">("transcript");
+  const [elapsed, setElapsed] = useState(0);
   const [countdown, setCountdown] = useState<number>(0);
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [perceptionHistory, setPerceptionHistory] = useState<{ vocal: number[]; face: number[]; tone: number[] }>({ vocal: [], face: [], tone: [] });
@@ -142,6 +146,19 @@ export default function LiveSessionRoom() {
       startedAtRef.current = new Date().toISOString();
     }
   }, [state]);
+
+  // Side panel is open by default on wide screens only.
+  useEffect(() => {
+    setShowTranscriptPanel(window.matchMedia("(min-width: 1024px)").matches);
+  }, []);
+
+  useEffect(() => {
+    if (!isConnected) return;
+    const t0 = Date.now() - elapsed * 1000;
+    const id = setInterval(() => setElapsed(Math.floor((Date.now() - t0) / 1000)), 1000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isConnected]);
 
   const handleStart = useCallback(() => {
     clearTranscripts();
@@ -253,331 +270,317 @@ export default function LiveSessionRoom() {
     Boolean(sessionId) &&
     (Boolean(codingStart) || (sp.get("coding") === "1" && urlCodingProblemId.length > 0));
 
+  const clock = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
+  const stageStatus = !isConnected
+    ? isConnecting ? "Connecting" : "Ready to join"
+    : isAnswering ? "Your turn"
+    : phaseLabel === "speaking" ? "Interviewer speaking"
+    : phaseLabel === "transition" ? "Next question"
+    : isComplete ? "Complete"
+    : isThinking ? "Thinking"
+    : "Listening";
+  const interviewerSpeaking = isConnected && phaseLabel === "speaking";
+  const userTurn = isConnected && isAnswering;
+
+  const dockBtn =
+    "flex h-11 w-11 items-center justify-center rounded-full border text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-qace-primary disabled:cursor-not-allowed disabled:opacity-40";
+
   return (
     <>
-    <main className="min-h-screen bg-qace-dark p-4 text-qace-text lg:p-6">
-      {/* Header */}
-      <header className="card-glow mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 ">
-        <div className="flex items-center gap-3">
+    <main className="flex h-screen flex-col bg-qace-dark text-qace-text">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] px-4">
+        <div className="flex min-w-0 items-center gap-3">
           <button
             onClick={handleBackToLobby}
-            className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-qace-muted transition hover:bg-white/10 hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-qace-muted transition hover:bg-white/[0.06] hover:text-white"
             title="Back to lobby"
+            aria-label="Back to lobby"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+            <ChevronLeft size={18} strokeWidth={1.5} />
           </button>
-          <div>
-            <p className="text-xs text-qace-muted">Q&Ace Live Interview Room</p>
-            <h1 className="text-xl font-semibold">{roleName} Mock Interview</h1>
+          <div className="min-w-0">
+            <h1 className="truncate text-sm font-medium">{roleName} mock interview</h1>
+            <p className="font-mono text-xs tabular-nums text-qace-faint">
+              {questionIndex >= 0 ? `Question ${questionIndex + 1} of ${totalQuestions} · ` : ""}
+              {clock}
+            </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          {questionIndex >= 0 && (
-            <span className="rounded-lg bg-accent-500/20 px-2.5 py-1 font-medium text-accent-200">
-              Q{questionIndex + 1} / {totalQuestions}
-            </span>
-          )}
-          <span className={`rounded-md px-2.5 py-1 font-medium ${currentVoice === "female"
-              ? "bg-accent-500/20 text-accent-200"
-              : "bg-accent-500/20 text-accent-200"
-            }`}>
-            Interviewer {currentVoice === "female" ? "2 (F)" : "1 (M)"}
+        <div className="flex shrink-0 items-center gap-4 text-xs text-qace-muted">
+          {sessionId ? <span className="hidden font-mono text-qace-faint sm:inline">{sessionId.slice(0, 8)}</span> : null}
+          <span className="flex items-center gap-2">
+            <span className={`h-2 w-2 rounded-full ${isConnected ? "bg-emerald-400" : isConnecting ? "animate-pulse bg-amber-400" : "bg-qace-faint"}`} />
+            <span className="whitespace-nowrap">{isConnected ? "Connected" : isConnecting ? "Connecting" : state === "error" ? "Error" : "Not connected"}</span>
           </span>
-          <span className={`rounded-md px-2.5 py-1 font-medium ${isConnected
-              ? "bg-emerald-500/25 text-emerald-200"
-              : isConnecting
-                ? "bg-amber-500/25 text-amber-100"
-                : "bg-slate-500/25 text-slate-200"
-            }`}>
-            {state}
-          </span>
-          {sessionId ? (
-            <span className="rounded-lg bg-black/30 px-2.5 py-1 text-qace-muted">ID {sessionId.slice(0, 8)}</span>
-          ) : null}
         </div>
       </header>
 
-      {/* Phase Bar */}
-      {isConnected && phaseLabel !== "idle" && (
-        <div className={`mb-4 flex items-center justify-between rounded-2xl border px-4 py-3 text-sm transition-colors ${isAnswering
-            ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-100"
-            : isComplete
-              ? "border-accent-400/30 bg-accent-500/10 text-accent-100"
-              : phaseLabel === "transition"
-                ? "border-accent-400/30 bg-accent-500/10 text-accent-100"
-                : phaseLabel === "speaking"
-                  ? "border-accent-400/30 bg-accent-500/10 text-accent-100"
-                  : "border-white/10 bg-white/5 text-qace-muted"
-          }`}>
-          <div className="flex items-center gap-3">
-            <span className={`h-2.5 w-2.5 rounded-full ${isAnswering ? "bg-emerald-400 animate-pulse"
-                : phaseLabel === "speaking" ? "bg-accent-400 animate-pulse"
-                  : "bg-accent-400"
-              }`} />
-            <span className="font-semibold capitalize">
-              {isAnswering
-                ? "Your Turn — Speak now"
-                : phaseLabel === "speaking"
-                  ? "Interviewer speaking..."
-                  : phaseLabel === "transition"
-                    ? "Moving to next question..."
-                    : phaseLabel}
-            </span>
-          </div>
-        </div>
-      )}
-
-      {error ? (
-        <div className="mb-4 rounded-xl border border-red-400/30 bg-red-500/15 p-3 text-sm text-red-100">
-          <strong>Error:</strong> {error}
-        </div>
-      ) : null}
-
-      {/* Interview Complete Banner */}
-      {interviewEnd && (
-        <div className="mb-4 rounded-2xl border border-accent-400/30 bg-accent-500/10 p-4 text-center">
-          <p className="text-lg font-semibold text-accent-100">Interview complete</p>
-          <p className="mt-1 text-sm text-accent-200/80">
-            {interviewEnd.answered} answered, {interviewEnd.skipped} skipped out of {interviewEnd.total_questions} questions
-          </p>
-          <p className="mt-2 text-xs text-qace-muted">Saving session and redirecting to summary...</p>
-        </div>
-      )}
-
-      <div className="grid gap-4 lg:grid-cols-12">
-        {/* Video Section */}
-        <section className="lg:col-span-8">
-          <div className="card-glow relative overflow-hidden rounded-3xl border border-white/10 bg-[#151517] p-3 ">
-            <div className="absolute left-4 top-4 z-10 flex items-center gap-2 rounded-lg bg-black/45 px-3 py-1 text-xs">
-              <span className={`h-2 w-2 rounded-full ${isConnected ? "bg-red-400 animate-pulse" : "bg-slate-400"}`} />
-              <span>{isConnected ? "Live recording" : "Not connected"}</span>
+      <div className="flex min-h-0 flex-1">
+        <section className="relative flex min-w-0 flex-1 flex-col gap-3 p-3 sm:p-4">
+          {error ? (
+            <div role="alert" className="rounded-lg border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-red-100">
+              {error}
             </div>
-
-            <audio ref={ttsAudioRef} autoPlay playsInline className="hidden" />
-
-            {webcamStream ? (
-              <VideoCanvas
-                videoStream={webcamStream}
-                onFaceCropStream={handleFaceCropStream}
-                onAUTelemetry={sendAUTelemetry}
-                showOverlay={true}
-                showStats={false}
-                containerClassName="w-full"
-                videoClassName="h-[420px] w-full rounded-2xl"
-              />
-            ) : (
-              <div className="flex h-[420px] w-full items-center justify-center rounded-2xl bg-qace-surface text-6xl">
-                <Glyph name={isConnected ? "🎥" : "📷"} size={48} />
-              </div>
-            )}
-
-            {/* AI Interviewer Avatar PiP */}
-            <div className="card-glow absolute right-6 top-6 z-10 w-52 rounded-2xl border border-white/10 bg-black/30 ">
-              <AIAvatarCard phase={phaseLabel} voice={currentVoice ?? "male"} />
-              <div className="flex items-center justify-between border-t border-white/10 px-3 py-2 text-xs text-qace-muted">
-                <span>Interviewer {currentVoice === "female" ? "2" : "1"}</span>
-                <span className={currentVoice === "female" ? "text-accent-300" : "text-accent-300"}>
-                  {currentVoice === "female" ? "Female voice" : "Male voice"}
-                </span>
-              </div>
-            </div>
-
-            {/* Controls */}
-            <div className="card-glow mt-3 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/10 bg-black/25 px-3 py-3">
-              <button
-                onClick={handleStart}
-                disabled={isConnected || isConnecting}
-                className="rounded-lg bg-emerald-500 px-5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-400 disabled:opacity-40"
-              >
-                {isConnecting ? "Connecting..." : "Join interview"}
-              </button>
-              <button
-                onClick={toggleMic}
-                disabled={!isConnected}
-                className={`rounded-lg px-5 py-2 text-sm font-semibold text-white transition disabled:opacity-40 ${isMicEnabled ? "bg-slate-700 hover:bg-slate-600" : "bg-amber-600 hover:bg-amber-500"
-                  }`}
-              >
-                {isMicEnabled ? "Mic on" : "Mic off"}
-              </button>
-              <button
-                onClick={toggleCam}
-                disabled={!isConnected || !webcamStream}
-                className={`rounded-lg px-5 py-2 text-sm font-semibold text-white transition disabled:opacity-40 ${isCamEnabled ? "bg-slate-700 hover:bg-slate-600" : "bg-amber-600 hover:bg-amber-500"
-                  }`}
-              >
-                {isCamEnabled ? "Cam on" : "Cam off"}
-              </button>
-              <button
-                onClick={() => setShowTranscriptPanel((prev) => !prev)}
-                className="rounded-lg bg-accent-400 px-5 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-accent-300"
-              >
-                {showTranscriptPanel ? "Hide transcript" : "Show transcript"}
-              </button>
-              <button
-                onClick={handleDropCall}
-                disabled={!isConnected}
-                className="rounded-lg bg-rose-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:opacity-40"
-              >
-                Drop Call
-              </button>
-              <button
-                onClick={handleStopAndSave}
-                disabled={!isConnected}
-                className="rounded-lg bg-red-500 px-5 py-2 text-sm font-semibold text-white transition hover:bg-red-400 disabled:opacity-40"
-              >
-                End & Save
-              </button>
-            </div>
-          </div>
-
-          {/* Current Question Display */}
-          {currentQuestion && currentQuestion.text && (
-            <div className="card-glow mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 ">
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold">Current question</h2>
-                {currentQuestion.question_type === "dsa" && (
-                  <span className="rounded-lg bg-amber-500/20 px-2 py-1 text-xs text-amber-200">Coding</span>
-                )}
-              </div>
-              <p className="mt-2 text-sm leading-relaxed">{currentQuestion.text}</p>
-            </div>
-          )}
-        </section>
-
-        {/* Sidebar */}
-        <aside className="space-y-4 lg:col-span-4">
-          {/* Scores */}
-          <section className="card-glow rounded-2xl border border-white/10 bg-white/5 p-4 ">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-semibold">Interview intelligence</h2>
-              <span className="rounded-lg bg-qace-primary/20 px-2 py-1 text-xs text-accent-200">AI Analysis</span>
-            </div>
-            {scores ? (
-              <div className="space-y-3 text-sm">
-                <RichScoreRow label="Content"  value={scores.content}  verdict={makeVerdict("Content",  scores.content,  perception, latestTranscript)} />
-                <RichScoreRow label="Delivery" value={scores.delivery} verdict={makeVerdict("Delivery", scores.delivery, perception, latestTranscript)} />
-                <RichScoreRow label="Composure" value={scores.composure} verdict={makeVerdict("Composure", scores.composure, perception, latestTranscript)} />
-                <div className="card-glow rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-center">
-                  <div className="text-3xl font-semibold text-qace-accent">{scores.final.toFixed(1)}</div>
-                  <div className="text-xs text-qace-muted">Weighted average · updated live</div>
-                </div>
-              </div>
-            ) : (
-              <p className="text-sm text-qace-muted">Start speaking to unlock score and coaching metrics.</p>
-            )}
-          </section>
-
-          {/* Emotion Badges */}
-          {perception && isConnected && (
-            <section className="card-glow rounded-2xl border border-white/10 bg-white/5 p-4 ">
-              <h2 className="mb-3 text-base font-semibold">Live emotion</h2>
-              <div className="space-y-2.5">
-                <AnimatedEmotionBadge label="Voice" emotion={perception.vocal_emotion}      history={perceptionHistory.vocal} />
-                <AnimatedEmotionBadge label="Face"  emotion={perception.face_emotion}       history={perceptionHistory.face} />
-                <AnimatedEmotionBadge label="Tone"  emotion={perception.text_quality_label} history={perceptionHistory.tone} />
-              </div>
-            </section>
-          )}
-
-          {/* Question Progress */}
-          <section className="card-glow rounded-2xl border border-white/10 bg-white/5 p-4 ">
-            <h2 className="mb-3 text-base font-semibold">Question progress</h2>
-            {totalQuestions > 0 && (
-              <div className="mb-3 flex gap-1">
-                {Array.from({ length: totalQuestions }).map((_, i) => (
-                  <div
-                    key={i}
-                    className={`h-2 flex-1 rounded-full transition-colors duration-300 ${
-                      i < questionIndex
-                        ? "bg-emerald-500/60"
-                        : i === questionIndex
-                          ? "bg-emerald-400 shadow-[0_0_6px_#34d399]"
-                          : "bg-white/10"
-                    }`}
-                  />
-                ))}
-              </div>
-            )}
-            <div className="space-y-2 text-sm">
-              {questionHistory.length === 0 ? (
-                <p className="text-sm text-qace-muted">Questions will appear here as the interview progresses.</p>
-              ) : (
-                questionHistory.slice(-6).map((q, idx) => {
-                  const isCurrent = q.index === questionIndex;
-                  return (
-                    <div
-                      key={`q-${q.index}-${idx}`}
-                      className={`rounded-xl border px-3 py-2 ${isCurrent
-                          ? "border-emerald-300/40 bg-emerald-400/10"
-                          : "card-glow border-white/10 bg-black/20"
-                        }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <p className="text-xs text-qace-muted">Q{q.index + 1}</p>
-                        <span className={`text-xs ${q.voice === "female" ? "text-accent-300" : "text-accent-300"}`}>
-                          {q.voice === "female" ? "♀" : "♂"}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 line-clamp-2 text-xs">{q.text}</p>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </section>
-
-          {/* Transcript */}
-          {showTranscriptPanel ? (
-            <section className="card-glow rounded-2xl border border-white/10 bg-white/5 p-4 ">
-              <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-base font-semibold">Transcript</h2>
-                {autoScrollPaused && (
-                  <button
-                    type="button"
-                    onClick={() => setAutoScrollPaused(false)}
-                    className="flex items-center gap-1 rounded-lg bg-white/10 px-2 py-1 text-xs hover:bg-white/20"
-                  >
-                    ↓ Resume
-                  </button>
-                )}
-              </div>
-              {latestTranscript && (
-                <div className="mb-2 flex gap-4 rounded-lg bg-white/5 px-3 py-1.5 text-xs">
-                  <span className="font-mono font-medium text-white/80">{Math.round(latestTranscript.wpm)} WPM</span>
-                  <span className={`font-mono ${latestTranscript.filler_count > 2 ? "text-amber-300" : "text-white/45"}`}>
-                    {latestTranscript.filler_count} filler{latestTranscript.filler_count !== 1 ? "s" : ""}
-                  </span>
-                </div>
-              )}
-              <div
-                ref={transcriptScrollRef}
-                onScroll={handleTranscriptScroll}
-                className="max-h-72 space-y-2 overflow-y-auto pr-1 text-sm"
-              >
-                {transcripts.length === 0 ? (
-                  <p className="text-qace-muted">Transcript snippets will appear here during your answer.</p>
-                ) : (
-                  transcripts.slice(-20).map((t, i) => (
-                    <div key={i} className="rounded-lg bg-black/25 p-2.5">
-                      <p>{t.text}</p>
-                      <p className="mt-0.5 text-[10px] text-white/30">{Math.round(t.wpm)} WPM · {t.filler_count} fillers</p>
-                    </div>
-                  ))
-                )}
-              </div>
-            </section>
           ) : null}
 
-          {/* System Timeline */}
-          <section className="card-glow rounded-2xl border border-white/10 bg-white/5 p-4 ">
-            <h2 className="mb-2 text-base font-semibold">System timeline</h2>
-            <div className="max-h-28 space-y-1 overflow-y-auto font-mono text-xs text-qace-muted">
-              {statusLog.length === 0 ? <p>No events yet.</p> : statusLog.slice(-6).map((entry, i) => <p key={i}>{entry}</p>)}
+          {interviewEnd && (
+            <div className="rounded-lg border border-white/10 bg-qace-surface px-4 py-3 text-sm">
+              <span className="font-medium text-white">Interview complete.</span>{" "}
+              <span className="text-qace-muted">
+                {interviewEnd.answered} answered, {interviewEnd.skipped} skipped of {interviewEnd.total_questions}. Saving your session.
+              </span>
             </div>
-          </section>
-        </aside>
+          )}
+
+          {/* Stage */}
+          <div
+            className={`relative min-h-[280px] flex-1 overflow-hidden rounded-2xl border bg-qace-surface transition-colors ${
+              interviewerSpeaking ? "border-qace-primary/60" : userTurn ? "border-white/30" : "border-white/[0.08]"
+            }`}
+          >
+            <audio ref={ttsAudioRef} autoPlay playsInline className="hidden" />
+
+            <div className="absolute left-4 top-4 z-10 flex items-center gap-2 rounded-full bg-black/50 px-3 py-1.5 text-xs text-white">
+              <span className={`h-1.5 w-1.5 rounded-full ${userTurn ? "animate-pulse bg-emerald-400" : interviewerSpeaking ? "animate-pulse bg-qace-primary" : "bg-qace-faint"}`} />
+              {stageStatus}
+            </div>
+
+            <AIAvatarCard phase={isConnected ? phaseLabel : "idle"}>
+              {!isConnected && (
+                <div className="mx-4 mt-4 max-w-sm text-center">
+                  <p className="text-base font-medium text-white">Ready when you are</p>
+                  <p className="mt-1.5 text-sm text-qace-muted">
+                    Joining turns on your mic and camera. The interviewer asks the first question right away.
+                  </p>
+                  <button
+                    onClick={handleStart}
+                    disabled={isConnecting}
+                    className="mt-5 h-11 rounded-full bg-qace-primary px-7 text-sm font-medium text-black transition hover:bg-accent-300 disabled:opacity-60"
+                  >
+                    {isConnecting ? "Connecting" : "Join interview"}
+                  </button>
+                </div>
+              )}
+            </AIAvatarCard>
+
+            <div className="absolute bottom-4 left-4 z-10 rounded-md bg-black/50 px-2.5 py-1 text-xs text-white">
+              Interviewer {currentVoice === "female" ? "2" : "1"}
+              <span className="text-qace-muted"> · {currentVoice === "female" ? "Female voice" : "Male voice"}</span>
+            </div>
+
+            {/* Self view */}
+            <div className="absolute bottom-4 right-4 z-10 aspect-video w-40 overflow-hidden rounded-xl border border-white/15 bg-qace-raised shadow-lg sm:w-56">
+              {webcamStream ? (
+                <VideoCanvas
+                  videoStream={webcamStream}
+                  onFaceCropStream={handleFaceCropStream}
+                  onAUTelemetry={sendAUTelemetry}
+                  showOverlay={false}
+                  showStats={false}
+                  containerClassName="h-full w-full"
+                  videoClassName="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-qace-faint">
+                  <User size={24} strokeWidth={1.5} />
+                  <span className="text-xs">{isConnected ? "Camera off" : "Camera starts on join"}</span>
+                </div>
+              )}
+              <span className="absolute bottom-1.5 left-2 rounded bg-black/55 px-1.5 py-0.5 text-[11px] text-white">You</span>
+            </div>
+
+          </div>
+
+          {/* Question caption */}
+          {currentQuestion && currentQuestion.text && (
+            <div className="rounded-xl border border-white/[0.08] bg-qace-surface px-4 py-3">
+              <p className="flex items-center gap-2 text-xs text-qace-faint">
+                Current question
+                {currentQuestion.question_type === "dsa" && <span className="text-amber-300">Coding</span>}
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-white">{currentQuestion.text}</p>
+            </div>
+          )}
+
+          {/* Control dock */}
+          <div className="flex shrink-0 items-center justify-center gap-2">
+            <button
+              onClick={toggleMic}
+              disabled={!isConnected}
+              title={isMicEnabled ? "Mute microphone" : "Unmute microphone"}
+              aria-label={isMicEnabled ? "Mute microphone" : "Unmute microphone"}
+              className={`${dockBtn} ${isMicEnabled ? "border-white/10 bg-qace-raised hover:bg-white/10" : "border-red-400/30 bg-red-500/20 hover:bg-red-500/30"}`}
+            >
+              {isMicEnabled ? <Mic size={18} strokeWidth={1.5} /> : <MicOff size={18} strokeWidth={1.5} />}
+            </button>
+            <button
+              onClick={toggleCam}
+              disabled={!isConnected || !webcamStream}
+              title={isCamEnabled ? "Turn camera off" : "Turn camera on"}
+              aria-label={isCamEnabled ? "Turn camera off" : "Turn camera on"}
+              className={`${dockBtn} ${isCamEnabled ? "border-white/10 bg-qace-raised hover:bg-white/10" : "border-red-400/30 bg-red-500/20 hover:bg-red-500/30"}`}
+            >
+              {isCamEnabled ? <Camera size={18} strokeWidth={1.5} /> : <CameraOff size={18} strokeWidth={1.5} />}
+            </button>
+            <button
+              onClick={() => setShowTranscriptPanel((v) => !v)}
+              title={showTranscriptPanel ? "Hide side panel" : "Show side panel"}
+              aria-label={showTranscriptPanel ? "Hide side panel" : "Show side panel"}
+              aria-pressed={showTranscriptPanel}
+              className={`${dockBtn} ${showTranscriptPanel ? "border-qace-primary/50 bg-qace-primary/15 text-qace-accent" : "border-white/10 bg-qace-raised hover:bg-white/10"}`}
+            >
+              <PanelRight size={18} strokeWidth={1.5} />
+            </button>
+            <span className="mx-1 h-6 w-px bg-white/10" aria-hidden="true" />
+            <button
+              onClick={handleDropCall}
+              disabled={!isConnected}
+              title="Drop call without saving"
+              aria-label="Drop call without saving"
+              className={`${dockBtn} border-white/10 bg-qace-raised hover:bg-red-500/25`}
+            >
+              <PhoneOff size={18} strokeWidth={1.5} />
+            </button>
+            <button
+              onClick={handleStopAndSave}
+              disabled={!isConnected}
+              className="flex h-11 items-center gap-2 rounded-full bg-red-500 px-5 text-sm font-medium text-white transition hover:bg-red-400 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Square size={14} strokeWidth={2} fill="currentColor" />
+              End and save
+            </button>
+          </div>
+        </section>
+
+        {/* Side panel */}
+        {showTranscriptPanel && (
+          <aside className="fixed inset-x-0 bottom-0 top-14 z-30 flex flex-col border-white/[0.08] bg-qace-dark lg:static lg:z-auto lg:w-[360px] lg:shrink-0 lg:border-l">
+            <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-2">
+              <div className="flex" role="tablist">
+                {([
+                  ["transcript", "Transcript"],
+                  ["insights", "Insights"],
+                  ["questions", "Questions"],
+                ] as const).map(([id, label]) => (
+                  <button
+                    key={id}
+                    role="tab"
+                    aria-selected={panelTab === id}
+                    onClick={() => setPanelTab(id)}
+                    className={`relative px-3 py-3.5 text-sm transition ${panelTab === id ? "text-white" : "text-qace-muted hover:text-white"}`}
+                  >
+                    {label}
+                    {panelTab === id && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-qace-primary" />}
+                  </button>
+                ))}
+              </div>
+              <button
+                onClick={() => setShowTranscriptPanel(false)}
+                className="mr-1 rounded-md px-2 py-1 text-xs text-qace-muted hover:bg-white/[0.06] hover:text-white lg:hidden"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto p-4">
+              {panelTab === "transcript" && (
+                <div className="flex h-full flex-col">
+                  {latestTranscript && (
+                    <div className="mb-3 flex gap-5 rounded-lg border border-white/[0.08] px-3 py-2 text-xs">
+                      <span className="font-mono tabular-nums text-white">{Math.round(latestTranscript.wpm)} <span className="text-qace-faint">WPM</span></span>
+                      <span className={`font-mono tabular-nums ${latestTranscript.filler_count > 2 ? "text-amber-300" : "text-white"}`}>
+                        {latestTranscript.filler_count} <span className="text-qace-faint">filler{latestTranscript.filler_count !== 1 ? "s" : ""}</span>
+                      </span>
+                    </div>
+                  )}
+                  <div ref={transcriptScrollRef} onScroll={handleTranscriptScroll} className="min-h-0 flex-1 space-y-3 overflow-y-auto text-sm">
+                    {transcripts.length === 0 ? (
+                      <p className="text-qace-muted">Your words appear here as you speak.</p>
+                    ) : (
+                      transcripts.slice(-30).map((t, i) => (
+                        <div key={i}>
+                          <p className="text-xs text-qace-faint">You · {Math.round(t.wpm)} WPM</p>
+                          <p className="mt-0.5 leading-relaxed text-white">{t.text}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  {autoScrollPaused && (
+                    <button type="button" onClick={() => setAutoScrollPaused(false)} className="mt-2 self-center rounded-full border border-white/10 bg-qace-raised px-3 py-1 text-xs text-white hover:bg-white/10">
+                      Jump to latest
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {panelTab === "insights" && (
+                <div className="space-y-6">
+                  {scores ? (
+                    <>
+                      <div className="flex items-end justify-between">
+                        <div>
+                          <p className="text-sm text-qace-muted">Overall</p>
+                          <p className="mt-1 font-mono text-5xl font-medium tabular-nums text-white">{scores.final.toFixed(0)}</p>
+                        </div>
+                        <p className="pb-1.5 text-xs text-qace-faint">Updated live</p>
+                      </div>
+                      <div className="space-y-4">
+                        <RichScoreRow label="Content" value={scores.content} verdict={makeVerdict("Content", scores.content, perception, latestTranscript)} />
+                        <RichScoreRow label="Delivery" value={scores.delivery} verdict={makeVerdict("Delivery", scores.delivery, perception, latestTranscript)} />
+                        <RichScoreRow label="Composure" value={scores.composure} verdict={makeVerdict("Composure", scores.composure, perception, latestTranscript)} />
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-sm text-qace-muted">Scores and coaching notes appear after your first answer.</p>
+                  )}
+                  {perception && isConnected && (
+                    <div>
+                      <h2 className="mb-3 text-sm font-medium text-white">Live emotion</h2>
+                      <div className="space-y-2.5">
+                        <AnimatedEmotionBadge label="Voice" emotion={perception.vocal_emotion} history={perceptionHistory.vocal} />
+                        <AnimatedEmotionBadge label="Face" emotion={perception.face_emotion} history={perceptionHistory.face} />
+                        <AnimatedEmotionBadge label="Tone" emotion={perception.text_quality_label} history={perceptionHistory.tone} />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {panelTab === "questions" && (
+                <div className="space-y-6">
+                  {totalQuestions > 0 && (
+                    <div className="flex gap-1">
+                      {Array.from({ length: totalQuestions }).map((_, i) => (
+                        <div
+                          key={i}
+                          className={`h-1 flex-1 rounded-full ${i < questionIndex ? "bg-qace-primary/50" : i === questionIndex ? "bg-qace-primary" : "bg-white/10"}`}
+                        />
+                      ))}
+                    </div>
+                  )}
+                  <div className="space-y-3">
+                    {questionHistory.length === 0 ? (
+                      <p className="text-sm text-qace-muted">Questions appear here as the interview moves on.</p>
+                    ) : (
+                      questionHistory.slice(-8).map((q, idx) => (
+                        <div key={`q-${q.index}-${idx}`} className={`rounded-lg border px-3 py-2.5 ${q.index === questionIndex ? "border-qace-primary/40 bg-qace-primary/[0.06]" : "border-white/[0.08]"}`}>
+                          <p className="text-xs text-qace-faint">Question {q.index + 1}</p>
+                          <p className="mt-0.5 text-sm leading-relaxed text-white">{q.text}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  <div>
+                    <h2 className="mb-2 text-sm font-medium text-white">Events</h2>
+                    <div className="max-h-32 space-y-1 overflow-y-auto font-mono text-xs text-qace-muted">
+                      {statusLog.length === 0 ? <p>No events yet.</p> : statusLog.slice(-8).map((entry, i) => <p key={i}>{entry}</p>)}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </aside>
+        )}
       </div>
     </main>
     {showCodingOverlay ? (
@@ -598,79 +601,31 @@ export default function LiveSessionRoom() {
 
 // ── AI Interviewer Avatar ────────────────────────────────────────────────
 
-function AIAvatarCard({ phase, voice }: { phase: string; voice: string }) {
+function AIAvatarCard({ phase, children }: { phase: string; children?: React.ReactNode }) {
   const isSpeaking = phase === "speaking";
   const isThinking = phase === "thinking" || phase === "evaluating" || phase === "listening";
 
   return (
-    <div className="relative flex h-36 w-full items-center justify-center overflow-hidden">
-      {/* Radial backdrop glow */}
-      <div className="absolute inset-0 hidden" />
-
-      {/* Sonar rings — speaking only */}
-      {isSpeaking && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="avatar-ring-1 absolute h-14 w-14 rounded-full border-2 border-accent-400/65" />
-          <div className="avatar-ring-2 absolute h-14 w-14 rounded-full border-2 border-accent-400/45" />
-          <div className="avatar-ring-3 absolute h-14 w-14 rounded-full border border-accent-300/25" />
+    <div className="absolute inset-0 flex flex-col items-center justify-center">
+      <div className="relative flex h-32 w-32 items-center justify-center">
+        {isSpeaking && (
+          <>
+            <div className="avatar-ring-1 absolute h-24 w-24 rounded-full border border-qace-primary/60" />
+            <div className="avatar-ring-2 absolute h-24 w-24 rounded-full border border-qace-primary/40" />
+            <div className="avatar-ring-3 absolute h-24 w-24 rounded-full border border-qace-primary/20" />
+          </>
+        )}
+        <div className={`relative z-10 flex h-24 w-24 items-center justify-center rounded-full border border-white/10 bg-qace-raised text-qace-primary ${isThinking ? "avatar-breathe" : ""}`}>
+          <AudioLines size={36} strokeWidth={1.5} />
         </div>
-      )}
-
-      {/* Icon frame */}
-      <div
-        className={[
-          "relative z-10 flex h-14 w-14 items-center justify-center rounded-full",
-          "border border-accent-400/40 bg-accent-500/10",
-          isSpeaking
-            ? ""
-            : "",
-          isThinking ? "avatar-breathe" : "",
-        ].join(" ")}
-      >
-        {/* Stylised AI head glyph */}
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-9 w-9">
-          {/* Head shell */}
-          <rect x="9" y="10" width="30" height="24" rx="7" fill="rgba(255,138,76,0.10)" stroke="rgba(255,138,76,0.55)" strokeWidth="1.4" />
-          {/* Left eye */}
-          <rect x="14" y="17" width="7" height="5" rx="2" fill="rgba(255,138,76,0.70)" />
-          {/* Right eye */}
-          <rect x="27" y="17" width="7" height="5" rx="2" fill="rgba(255,138,76,0.70)" />
-          {/* Mouth */}
-          <rect x="16" y="27" width="16" height="2.5" rx="1.25" fill="rgba(255,160,112,0.50)" />
-          {/* Antenna stem */}
-          <line x1="24" y1="10" x2="24" y2="5" stroke="rgba(255,138,76,0.45)" strokeWidth="1.5" strokeLinecap="round" />
-          {/* Antenna tip */}
-          <circle cx="24" cy="4" r="1.8" fill="rgba(255,138,76,0.65)" />
-          {/* Left ear port */}
-          <rect x="6" y="17" width="3" height="8" rx="1.5" fill="rgba(255,138,76,0.20)" stroke="rgba(255,138,76,0.35)" strokeWidth="1" />
-          {/* Right ear port */}
-          <rect x="39" y="17" width="3" height="8" rx="1.5" fill="rgba(255,138,76,0.20)" stroke="rgba(255,138,76,0.35)" strokeWidth="1" />
-          {/* Neck */}
-          <rect x="20" y="34" width="8" height="4" rx="2" fill="rgba(255,138,76,0.18)" stroke="rgba(255,138,76,0.30)" strokeWidth="1" />
-        </svg>
       </div>
-
-      {/* Mic badge — only when speaking */}
-      {isSpeaking && (
-        <div className="absolute bottom-3 right-[calc(50%-34px)] z-20 flex h-5 w-5 items-center justify-center rounded-full bg-accent-500 shadow-[0_0_8px_rgba(255,138,76,0.6)]">
-          <svg viewBox="0 0 16 16" fill="currentColor" className="h-3 w-3 text-white">
-            <path d="M8 1a2 2 0 0 0-2 2v4a2 2 0 1 0 4 0V3a2 2 0 0 0-2-2zm0 10a4 4 0 0 1-4-4H2a6 6 0 0 0 5 5.92V15H5v1h6v-1H9v-2.08A6 6 0 0 0 14 7h-2a4 4 0 0 1-4 4z" />
-          </svg>
-        </div>
-      )}
-
-      {/* Thinking dots */}
-      {isThinking && (
-        <div className="absolute bottom-3 flex gap-1">
-          {([0, 0.25, 0.5] as number[]).map((delay) => (
-            <div
-              key={delay}
-              className="h-1.5 w-1.5 rounded-full bg-accent-400/60"
-              style={{ animation: `avatarBreathe 1.2s ease-in-out ${delay}s infinite` }}
-            />
+      <div className="mt-2 flex h-4 gap-1" aria-hidden="true">
+        {isThinking &&
+          ([0, 0.25, 0.5] as number[]).map((delay) => (
+            <div key={delay} className="h-1.5 w-1.5 rounded-full bg-qace-faint" style={{ animation: `avatarBreathe 1.2s ease-in-out ${delay}s infinite` }} />
           ))}
-        </div>
-      )}
+      </div>
+      {children}
     </div>
   );
 }
@@ -719,35 +674,19 @@ function makeVerdict(
 function RichScoreRow({ label, value, verdict }: { label: string; value: number; verdict: string }) {
   const safeValue = Math.max(0, Math.min(value, 100));
   const band = getScoreBand(safeValue);
-  const criteria = SCORE_CRITERIA[label] ?? [];
   return (
-    <div className="group relative space-y-1.5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1">
-          <span className="text-qace-muted">{label}</span>
-          <span className="cursor-help text-[10px] text-white/25">ⓘ</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className={`text-xs font-semibold ${band.color}`}>{band.label}</span>
-          <span className="text-xs text-white/35">{safeValue.toFixed(0)}</span>
-        </div>
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between text-sm">
+        <span className="text-qace-muted">{label}</span>
+        <span className="flex items-baseline gap-2">
+          <span className={`text-xs ${band.color}`}>{band.label}</span>
+          <span className="font-mono tabular-nums text-white">{safeValue.toFixed(0)}</span>
+        </span>
       </div>
-      {/* Hover tooltip */}
-      <div className="pointer-events-none absolute left-0 top-7 z-20 hidden w-52 rounded-xl border border-white/10 bg-[#151517]/95 p-3 shadow-xl group-hover:block">
-        <p className="mb-1.5 text-[10px] font-semibold text-qace-muted">Measuring</p>
-        <ul className="space-y-0.5">
-          {criteria.map((c) => (
-            <li key={c} className="text-xs text-white/65">· {c}</li>
-          ))}
-        </ul>
+      <div className="h-1.5 rounded-full bg-white/[0.08]">
+        <div className="h-1.5 rounded-full bg-qace-primary transition-[width] duration-500" style={{ width: `${safeValue}%` }} />
       </div>
-      <div className="h-2 rounded-full bg-white/10">
-        <div
-          className={`h-2 rounded-full ${band.bar} transition-[width] duration-500`}
-          style={{ width: `${safeValue}%` }}
-        />
-      </div>
-      {verdict && <p className="text-[11px] text-white/40">{verdict}</p>}
+      {verdict && <p className="text-xs leading-relaxed text-qace-faint">{verdict}</p>}
     </div>
   );
 }
@@ -787,15 +726,14 @@ function AnimatedEmotionBadge({ label, emotion, history }: { label: string; emot
   }, [key]);
 
   return (
-    <div className="flex items-center justify-between">
-      <div
-        className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all duration-300 ${colors.bg} ${colors.text} ${
-          flashing ? `ring-2 ${colors.ring} ring-offset-1 ring-offset-[#0e0e10]` : ""
-        }`}
-      >
-        <span className="text-white/45">{label}:</span>
-        <span className="capitalize">{emotion}</span>
-      </div>
+    <div className="flex items-center justify-between text-sm">
+      <span className="flex items-center gap-2">
+        <span className="text-qace-muted">{label}</span>
+        <span className={`flex items-center gap-1.5 text-white transition ${flashing ? "opacity-60" : ""}`}>
+          <span className="h-1.5 w-1.5 rounded-full" style={{ background: colors.dot }} />
+          <span className="capitalize">{emotion}</span>
+        </span>
+      </span>
       <Sparkline values={history} color={colors.dot} />
     </div>
   );
