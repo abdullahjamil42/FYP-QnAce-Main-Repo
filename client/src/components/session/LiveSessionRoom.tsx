@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useDataChannel, type PerceptionEvent, type TranscriptEvent } from "@/hooks/useDataChannel";
 import { useWebRTC } from "@/hooks/useWebRTC";
 import VideoCanvas from "@/components/VideoCanvas";
+import InterviewerVideo from "@/components/session/InterviewerVideo";
 import CodingRoundView from "@/components/coding/CodingRoundView";
 import { loadSetupConfig, persistSession } from "@/lib/interview-session-store";
 import { jobRoles } from "@/lib/mock-data";
@@ -345,7 +346,10 @@ export default function LiveSessionRoom() {
               {stageStatus}
             </div>
 
-            <AIAvatarCard phase={isConnected ? phaseLabel : "idle"} />
+            <InterviewerVideo
+              speaking={interviewerSpeaking}
+              fallback={<AIAvatarCard phase={isConnected ? phaseLabel : "idle"} />}
+            />
 
             {!isConnected && (
               <div className="absolute inset-x-4 bottom-28 z-10 rounded-2xl border border-white/10 bg-black/60 p-5 text-center backdrop-blur-md sm:inset-x-auto sm:bottom-6 sm:left-1/2 sm:w-[22rem] sm:-translate-x-1/2">
