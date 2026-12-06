@@ -163,6 +163,20 @@ def _get_semantic_detector(settings: Any) -> Any:
     return _semantic_detector
 
 
+async def _wait_for_avatar(session: dict[str, Any], timeout: float = 6.0) -> None:
+    """Hold speech until the client says the Simli avatar is ready (or timeout / not configured)."""
+    from ..config import get_settings
+
+    ev = session.get("avatar_event")
+    if ev is None or not get_settings().simli_api_key.strip():
+        return
+    try:
+        await asyncio.wait_for(ev.wait(), timeout)
+    except asyncio.TimeoutError:
+        logger.warning("Avatar not ready after %.0fs - speaking anyway", timeout)
+        ev.set()
+
+
 async def _speak_session_text(
     session: dict[str, Any],
     dc: Any,
@@ -191,6 +205,16 @@ async def _speak_session_text(
 
     if not chunks:
         return 0.0
+
+    # A new voice means the client swaps to the other face; wait until it is live.
+    prev_voice = session.get("spoken_voice")
+    if prev_voice is not None and voice and voice != prev_voice:
+        ev = session.get("avatar_event")
+        if ev is not None:
+            ev.clear()
+            await _wait_for_avatar(session)
+    if voice:
+        session["spoken_voice"] = voice
 
     first_audio_ms = 0.0
     total_duration_s = 0.0
@@ -1550,6 +1574,7 @@ async def handle_offer(req: OfferRequest, user_id: str | None = _Depends(_requir
 
         if channel.label == "qace-events":
             session["data_channel"] = channel
+            session.setdefault("avatar_event", asyncio.Event())
             send_status(channel, "server-datachannel-ready")
             avatar_eng = session.get("avatar_engine")
             avatar_engine_name = getattr(avatar_eng, "engine_name", "none") if avatar_eng is not None else "none"
@@ -1571,6 +1596,9 @@ async def handle_offer(req: OfferRequest, user_id: str | None = _Depends(_requir
                     if coding_pid:
                         from .data_channel import send_coding_start
                         send_coding_start(channel, coding_pid, session.get("coding_source", ""))
+
+                    # Wait for the lip-synced avatar before the first word
+                    await _wait_for_avatar(session)
 
                     # Speak the intro question — await full playback
                     session["current_phase"] = "speaking"
@@ -1607,6 +1635,10 @@ async def handle_offer(req: OfferRequest, user_id: str | None = _Depends(_requir
                                 text = payload.get("text", "")
                                 if isinstance(text, str):
                                     session["latest_partial_transcript"] = text
+                            elif msg_type == "avatar_ready":
+                                ev = session.get("avatar_event")
+                                if ev is not None:
+                                    ev.set()
                             elif msg_type == "skip_phase":
                                 # Skip phase no longer used — interview flows naturally
                                 pass

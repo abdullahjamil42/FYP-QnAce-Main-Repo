@@ -8,7 +8,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useDataChannel, type PerceptionEvent, type TranscriptEvent } from "@/hooks/useDataChannel";
 import { useWebRTC } from "@/hooks/useWebRTC";
 import VideoCanvas from "@/components/VideoCanvas";
-import SimliAvatar from "@/components/session/SimliAvatar";
+import SimliAvatar, { type SimliState } from "@/components/session/SimliAvatar";
+import { getApiUrl } from "@/lib/backend";
 import CodingRoundView from "@/components/coding/CodingRoundView";
 import { loadSetupConfig, persistSession } from "@/lib/interview-session-store";
 import { jobRoles } from "@/lib/mock-data";
@@ -97,12 +98,40 @@ export default function LiveSessionRoom() {
   const isConnecting = state === "connecting";
 
   const ttsAudioRef = useRef<HTMLAudioElement>(null);
-  const [simliLive, setSimliLive] = useState(false);
+  const [simliState, setSimliState] = useState<SimliState>("off");
+  const simliLive = simliState === "live";
   const simliLiveRef = useRef(false);
   useEffect(() => {
     simliLiveRef.current = simliLive;
     if (ttsAudioRef.current) ttsAudioRef.current.muted = simliLive;
   }, [simliLive]);
+
+  // Tell the server when the avatar is ready (or will not be), so it holds the first
+  // question, and each voice change, until the face can lip-sync it.
+  useEffect(() => {
+    if (simliState !== "live" && simliState !== "failed") return;
+    const dc = dataChannel;
+    if (!dc) return;
+    const send = () => dc.send(JSON.stringify({ type: "avatar_ready", ok: simliState === "live" }));
+    if (dc.readyState === "open") {
+      send();
+      return;
+    }
+    dc.addEventListener("open", send, { once: true });
+    return () => dc.removeEventListener("open", send);
+  }, [simliState, dataChannel]);
+
+  // Warm everything the call needs while the user is still on the join card.
+  useEffect(() => {
+    void import("simli-client");
+    void import("@mediapipe/tasks-vision");
+    void fetch(`${getApiUrl()}/health`).catch(() => {});
+    [
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm/vision_wasm_internal.js",
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm/vision_wasm_internal.wasm",
+      "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+    ].forEach((u) => void fetch(u).catch(() => {}));
+  }, []);
 
   const setup = loadSetupConfig();
   const roleName = jobRoles.find((r) => r.id === setup.jobRole)?.title ?? "Interview";
@@ -354,9 +383,9 @@ export default function LiveSessionRoom() {
 
             <SimliAvatar
               stream={remoteAudioStream}
-              enabled={isConnected}
+              enabled={isConnecting || isConnected}
               voice={currentVoice === "female" ? "female" : "male"}
-              onLive={setSimliLive}
+              onState={setSimliState}
               fallback={<AIAvatarCard phase={isConnected ? phaseLabel : "idle"} />}
             />
 

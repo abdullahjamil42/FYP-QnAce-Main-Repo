@@ -4,33 +4,49 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SimliClient, LogLevel } from "simli-client";
 import { authHeaders, getApiUrl } from "@/lib/backend";
 
+export type SimliState = "off" | "loading" | "live" | "failed";
+
 /**
- * Lip-synced interviewer from Simli. The interview's TTS audio track is fed to Simli,
- * which returns video and audio together. If Simli is not configured or fails to
- * connect, `fallback` stays on screen and `onLive(false)` keeps the normal TTS audio.
+ * Lip-synced interviewer from Simli. The session starts as soon as the call starts
+ * connecting, and the interview's TTS audio track is attached once it arrives. `onState`
+ * reports "live" only when Simli is streaming AND the audio is attached, so the server can
+ * wait for that before it speaks. If Simli is not configured or fails, `fallback` stays on
+ * screen and the state is "failed" (the normal TTS audio plays instead).
  */
 export default function SimliAvatar({
   stream,
   enabled,
   voice,
-  onLive,
+  onState,
   fallback,
 }: {
   stream: MediaStream | null;
   enabled: boolean;
   voice: "male" | "female";
-  onLive: (live: boolean) => void;
+  onState: (state: SimliState) => void;
   fallback: ReactNode;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const clientRef = useRef<SimliClient | null>(null);
+  const attachedRef = useRef<MediaStreamTrack | null>(null);
+  const [started, setStarted] = useState(false);
   const [live, setLive] = useState(false);
   const track = stream?.getAudioTracks()[0] ?? null;
 
+  const report = (s: SimliState) => {
+    setLive(s === "live");
+    onState(s);
+  };
+
+  // Start (and restart when the interviewer's voice, and so the face, changes).
   useEffect(() => {
-    if (!enabled || !track || !videoRef.current || !audioRef.current) return;
+    if (!enabled || !videoRef.current || !audioRef.current) return;
     let cancelled = false;
     let client: SimliClient | null = null;
+    attachedRef.current = null;
+    setStarted(false);
+    report("loading");
 
     (async () => {
       try {
@@ -39,38 +55,46 @@ export default function SimliAvatar({
           headers: { ...(await authHeaders()), "Content-Type": "application/json" },
           body: JSON.stringify({ voice }),
         });
-        if (!res.ok) return;
+        if (!res.ok) throw new Error(`token ${res.status}`);
         const { session_token } = (await res.json()) as { session_token: string };
         if (cancelled || !videoRef.current || !audioRef.current) return;
         client = new SimliClient(session_token, videoRef.current, audioRef.current, null, LogLevel.ERROR);
         client.on("error", () => {
-          setLive(false);
-          onLive(false);
+          if (!cancelled) report("failed");
         });
         await client.start();
         if (cancelled) {
-          void client.stop();
+          void client.stop().catch(() => {});
           return;
         }
-        client.listenToMediastreamTrack(track);
-        setLive(true);
-        onLive(true);
+        clientRef.current = client;
+        setStarted(true);
       } catch (err) {
-        console.warn("Simli unavailable, using the video loops:", err);
-        setLive(false);
-        onLive(false);
+        console.warn("Simli unavailable, using the plain tile:", err);
+        if (!cancelled) report("failed");
       }
     })();
 
     return () => {
       cancelled = true;
-      setLive(false);
-      onLive(false);
+      clientRef.current = null;
+      setStarted(false);
+      report("off");
       void client?.stop().catch(() => {});
     };
-    // onLive is a state setter from the parent
+    // onState is a stable callback from the parent
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, track, voice]);
+  }, [enabled, voice]);
+
+  // Attach the TTS audio once both Simli and the track exist.
+  useEffect(() => {
+    const client = clientRef.current;
+    if (!started || !client || !track || attachedRef.current === track) return;
+    attachedRef.current = track;
+    client.listenToMediastreamTrack(track);
+    report("live");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [started, track]);
 
   return (
     <>
