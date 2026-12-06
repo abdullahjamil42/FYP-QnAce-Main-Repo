@@ -269,7 +269,7 @@ export default function MediaPipeFaceMesh({
   }, [loaded, videoStream, fps, showOverlay, onResults]);
 
   return (
-    <div className="relative" style={{ transform: "scaleX(-1)" }}>
+    <div className="relative">
       <video
         ref={videoRef}
         className={`${videoClassName} bg-qace-surface object-cover shadow-lg`}
