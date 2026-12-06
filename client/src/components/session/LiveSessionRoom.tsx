@@ -8,7 +8,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useDataChannel, type PerceptionEvent, type TranscriptEvent } from "@/hooks/useDataChannel";
 import { useWebRTC } from "@/hooks/useWebRTC";
 import VideoCanvas from "@/components/VideoCanvas";
-import InterviewerVideo from "@/components/session/InterviewerVideo";
 import SimliAvatar from "@/components/session/SimliAvatar";
 import CodingRoundView from "@/components/coding/CodingRoundView";
 import { loadSetupConfig, persistSession } from "@/lib/interview-session-store";
@@ -358,12 +357,7 @@ export default function LiveSessionRoom() {
               enabled={isConnected}
               voice={currentVoice === "female" ? "female" : "male"}
               onLive={setSimliLive}
-              fallback={
-                <InterviewerVideo
-                  speaking={interviewerSpeaking}
-                  fallback={<AIAvatarCard phase={isConnected ? phaseLabel : "idle"} />}
-                />
-              }
+              fallback={<AIAvatarCard phase={isConnected ? phaseLabel : "idle"} />}
             />
 
             {!isConnected && (

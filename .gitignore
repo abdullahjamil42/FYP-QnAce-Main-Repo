@@ -77,4 +77,3 @@ BERT_Model/training_args.bin
 
 # local env copies
 client/_env.local
-!client/public/avatars/*.mp4
