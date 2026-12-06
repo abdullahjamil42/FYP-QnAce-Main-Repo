@@ -28,6 +28,7 @@ export default function SimliAvatar({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const backdropRef = useRef<HTMLVideoElement>(null);
   const clientRef = useRef<SimliClient | null>(null);
   const attachedRef = useRef<MediaStreamTrack | null>(null);
   const [started, setStarted] = useState(false);
@@ -96,9 +97,26 @@ export default function SimliAvatar({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [started, track]);
 
+  // The square avatar leaves bars on a wide tile; fill them with a blurred copy of the same video.
+  useEffect(() => {
+    const src = videoRef.current;
+    const back = backdropRef.current;
+    if (!live || !src || !back) return;
+    back.srcObject = src.srcObject;
+    void back.play().catch(() => {});
+  }, [live]);
+
   return (
     <>
       {!live && fallback}
+      <video
+        ref={backdropRef}
+        autoPlay
+        playsInline
+        muted
+        aria-hidden="true"
+        className={`absolute inset-0 h-full w-full scale-125 object-cover blur-3xl transition-opacity duration-300 ${live ? "opacity-100" : "opacity-0"}`}
+      />
       <video
         ref={videoRef}
         autoPlay
