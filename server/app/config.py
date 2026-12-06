@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     elevenlabs_api_key: str = Field("", alias="ELEVENLABS_API_KEY")
     elevenlabs_voice_id: str = Field("JBFqnCBsd6RMkjVDRZzb", alias="QACE_ELEVENLABS_VOICE_ID")  # "George"
     elevenlabs_model: str = Field("eleven_flash_v2_5", alias="QACE_ELEVENLABS_MODEL")
+    elevenlabs_stt_model: str = Field("scribe_v1", alias="QACE_ELEVENLABS_STT_MODEL")
     deepgram_api_key: str = Field("", alias="DEEPGRAM_API_KEY")
     deepgram_tts_model: str = Field("aura-2-orion-en", alias="QACE_DEEPGRAM_TTS_MODEL")
     deepgram_stt_model: str = Field("nova-3", alias="QACE_DEEPGRAM_STT_MODEL")

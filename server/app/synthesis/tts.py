@@ -430,8 +430,8 @@ class TTSEngine:
 
     Priority:
       1. ChatterBox Turbo (local, 350M params, low-latency)
-      2. ElevenLabs (cloud, needs ELEVENLABS_API_KEY)
-      3. Deepgram Aura (cloud, needs DEEPGRAM_API_KEY)
+      2. Deepgram Aura (cloud, needs DEEPGRAM_API_KEY)
+      3. ElevenLabs (cloud, needs ELEVENLABS_API_KEY)
       4. edge-tts (Microsoft Azure, async, internet required)
       5. Tone generator (always works)
 
@@ -465,16 +465,16 @@ class TTSEngine:
 
     async def _synthesize_fallbacks(self, text: str, voice: str) -> TTSResult:
         """Cloud chain used when the local model is not available."""
-        if self._el_key and _provider_ok("elevenlabs"):
-            try:
-                return await _synthesize_elevenlabs(text, self._el_key, self._el_voice, self._el_model)
-            except Exception as exc:
-                _provider_failed("elevenlabs", exc)
         if self._dg_key and _provider_ok("deepgram"):
             try:
                 return await _synthesize_deepgram(text, self._dg_key, self._dg_model)
             except Exception as exc:
                 _provider_failed("deepgram", exc)
+        if self._el_key and _provider_ok("elevenlabs"):
+            try:
+                return await _synthesize_elevenlabs(text, self._el_key, self._el_voice, self._el_model)
+            except Exception as exc:
+                _provider_failed("elevenlabs", exc)
         try:
             import edge_tts  # noqa: F401
 
@@ -493,10 +493,10 @@ class TTSEngine:
         )
 
     def _fallback_engine_name(self) -> str:
-        if self._el_key:
-            return "elevenlabs"
         if self._dg_key:
             return "deepgram"
+        if self._el_key:
+            return "elevenlabs"
         try:
             import edge_tts  # noqa: F401
             return "edge-tts"
