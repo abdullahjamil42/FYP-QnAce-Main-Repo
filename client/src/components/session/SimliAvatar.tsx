@@ -81,7 +81,7 @@ export default function SimliAvatar({
         playsInline
         muted
         aria-hidden="true"
-        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${live ? "opacity-100" : "opacity-0"}`}
+        className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ${live ? "opacity-100" : "opacity-0"}`}
       />
       <audio ref={audioRef} autoPlay />
     </>
