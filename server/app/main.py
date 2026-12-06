@@ -22,6 +22,7 @@ from .intelligence.rag import init_rag
 from .models.registry import prewarm_all
 from .notes_chat import router as notes_chat_router
 from .preparation import router as preparation_router
+from .simli import router as simli_router
 
 logger = logging.getLogger("qace")
 
@@ -109,6 +110,8 @@ app.include_router(coding_router, prefix="/coding", tags=["Coding"])
 
 # ── Preparation route ──
 app.include_router(preparation_router, prefix="/preparation", tags=["Preparation"])
+
+app.include_router(simli_router, prefix="/simli", tags=["Simli"])
 
 # ── Notes chat (topic-scoped study assistant) ──
 app.include_router(notes_chat_router, prefix="/notes", tags=["Notes"])

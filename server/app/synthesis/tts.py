@@ -458,21 +458,28 @@ class TTSEngine:
             self._el_model = cfg.elevenlabs_model
             self._dg_key = cfg.deepgram_api_key.strip()
             self._dg_model = cfg.deepgram_tts_model
+            self._female_voice = cfg.tts_voice_female
+            self._dg_model_female = cfg.deepgram_tts_model_female
+            self._el_voice_female = cfg.elevenlabs_voice_id_female
         except Exception:
+            self._female_voice = self._dg_model_female = self._el_voice_female = ""
             self._el_key = self._dg_key = ""
             self._el_voice = self._el_model = self._dg_model = ""
         self._engine_name = self._detect_engine()
 
     async def _synthesize_fallbacks(self, text: str, voice: str) -> TTSResult:
         """Cloud chain used when the local model is not available."""
+        female = bool(self._female_voice) and voice == self._female_voice
+        dg_model = (self._dg_model_female if female and self._dg_model_female else self._dg_model)
+        el_voice = (self._el_voice_female if female and self._el_voice_female else self._el_voice)
         if self._dg_key and _provider_ok("deepgram"):
             try:
-                return await _synthesize_deepgram(text, self._dg_key, self._dg_model)
+                return await _synthesize_deepgram(text, self._dg_key, dg_model)
             except Exception as exc:
                 _provider_failed("deepgram", exc)
         if self._el_key and _provider_ok("elevenlabs"):
             try:
-                return await _synthesize_elevenlabs(text, self._el_key, self._el_voice, self._el_model)
+                return await _synthesize_elevenlabs(text, self._el_key, el_voice, self._el_model)
             except Exception as exc:
                 _provider_failed("elevenlabs", exc)
         try:

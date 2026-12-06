@@ -39,9 +39,16 @@ class Settings(BaseSettings):
     elevenlabs_voice_id: str = Field("JBFqnCBsd6RMkjVDRZzb", alias="QACE_ELEVENLABS_VOICE_ID")  # "George"
     elevenlabs_model: str = Field("eleven_flash_v2_5", alias="QACE_ELEVENLABS_MODEL")
     elevenlabs_stt_model: str = Field("scribe_v1", alias="QACE_ELEVENLABS_STT_MODEL")
+    elevenlabs_voice_id_female: str = Field("21m00Tcm4TlvDq8ikWAM", alias="QACE_ELEVENLABS_VOICE_ID_FEMALE")  # "Rachel"
+    deepgram_tts_model_female: str = Field("aura-2-thalia-en", alias="QACE_DEEPGRAM_TTS_MODEL_FEMALE")
     deepgram_api_key: str = Field("", alias="DEEPGRAM_API_KEY")
     deepgram_tts_model: str = Field("aura-2-orion-en", alias="QACE_DEEPGRAM_TTS_MODEL")
     deepgram_stt_model: str = Field("nova-3", alias="QACE_DEEPGRAM_STT_MODEL")
+
+    # ── Simli (lip-synced interviewer avatar) ──
+    simli_api_key: str = Field("", alias="SIMLI_API_KEY")
+    simli_face_id: str = Field("14c60d62-6ebf-424d-b626-1f4f91c33b04", alias="SIMLI_FACE_ID")
+    simli_face_id_female: str = Field("", alias="SIMLI_FACE_ID_FEMALE")  # falls back to SIMLI_FACE_ID
 
     # ── Models ──
     model_dir: str = Field(str(_REPO_ROOT / "models"), alias="QACE_MODEL_DIR")

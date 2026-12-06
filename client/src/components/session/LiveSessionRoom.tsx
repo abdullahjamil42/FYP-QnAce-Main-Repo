@@ -9,6 +9,7 @@ import { useDataChannel, type PerceptionEvent, type TranscriptEvent } from "@/ho
 import { useWebRTC } from "@/hooks/useWebRTC";
 import VideoCanvas from "@/components/VideoCanvas";
 import InterviewerVideo from "@/components/session/InterviewerVideo";
+import SimliAvatar from "@/components/session/SimliAvatar";
 import CodingRoundView from "@/components/coding/CodingRoundView";
 import { loadSetupConfig, persistSession } from "@/lib/interview-session-store";
 import { jobRoles } from "@/lib/mock-data";
@@ -97,6 +98,12 @@ export default function LiveSessionRoom() {
   const isConnecting = state === "connecting";
 
   const ttsAudioRef = useRef<HTMLAudioElement>(null);
+  const [simliLive, setSimliLive] = useState(false);
+  const simliLiveRef = useRef(false);
+  useEffect(() => {
+    simliLiveRef.current = simliLive;
+    if (ttsAudioRef.current) ttsAudioRef.current.muted = simliLive;
+  }, [simliLive]);
 
   const setup = loadSetupConfig();
   const roleName = jobRoles.find((r) => r.id === setup.jobRole)?.title ?? "Interview";
@@ -118,7 +125,7 @@ export default function LiveSessionRoom() {
 
     audioEl.autoplay = true;
     audioEl.setAttribute("playsinline", "true");
-    audioEl.muted = false;
+    audioEl.muted = simliLiveRef.current;
     audioEl.srcObject = remoteAudioStream;
 
     const startPlayback = () => {
@@ -346,9 +353,17 @@ export default function LiveSessionRoom() {
               {stageStatus}
             </div>
 
-            <InterviewerVideo
-              speaking={interviewerSpeaking}
-              fallback={<AIAvatarCard phase={isConnected ? phaseLabel : "idle"} />}
+            <SimliAvatar
+              stream={remoteAudioStream}
+              enabled={isConnected}
+              voice={currentVoice === "female" ? "female" : "male"}
+              onLive={setSimliLive}
+              fallback={
+                <InterviewerVideo
+                  speaking={interviewerSpeaking}
+                  fallback={<AIAvatarCard phase={isConnected ? phaseLabel : "idle"} />}
+                />
+              }
             />
 
             {!isConnected && (

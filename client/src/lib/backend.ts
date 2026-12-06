@@ -6,7 +6,7 @@ type HealthResponse = {
   models: Record<string, string | null>;
 };
 
-async function authHeaders(): Promise<Record<string, string>> {
+export async function authHeaders(): Promise<Record<string, string>> {
   const supabase = getSupabaseClient();
   if (!supabase) return {};
   try {
