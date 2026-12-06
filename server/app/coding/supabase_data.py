@@ -30,12 +30,16 @@ async def _get(
 
 def rest_headers(service_key: str, supabase_anon: str = "") -> dict[str, str]:
     key = service_key.strip()
-    return {
+    headers = {
         "apikey": key,
-        "Authorization": f"Bearer {key}",
         "Content-Type": "application/json",
         "Accept": "application/json",
     }
+    # Legacy service_role keys are JWTs and go in Authorization too. The newer
+    # sb_secret_ keys are not JWTs, so the gateway takes them from apikey alone.
+    if not key.startswith("sb_secret_"):
+        headers["Authorization"] = f"Bearer {key}"
+    return headers
 
 
 async def fetch_problem_row(base_url: str, service_key: str, problem_id: str) -> dict[str, Any] | None:
