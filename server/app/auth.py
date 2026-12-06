@@ -24,30 +24,41 @@ logger = logging.getLogger("qace.auth")
 _bearer = HTTPBearer(auto_error=False)
 
 
+_jwks_clients: dict = {}
+
+
 def _decode_jwt(token: str, secret: str) -> dict:
     try:
         import jwt  # PyJWT
 
-        # Read the algorithm from the token header so we don't reject valid
-        # tokens that use HS384/HS512.  Only HMAC variants are accepted —
-        # RS256 and alg=none are explicitly blocked to prevent bypass attacks.
         try:
             header = jwt.get_unverified_header(token)
         except Exception as exc:
             raise ValueError(f"Malformed token header: {exc}")
 
         alg = header.get("alg", "HS256")
-        if alg not in ("HS256", "HS384", "HS512"):
-            raise ValueError(
-                f"Unsupported token algorithm '{alg}'. Only HMAC (HS256/384/512) is accepted."
-            )
 
-        # PyJWT 2.x options dict is for DISABLING checks (set False to skip).
-        # Passing True has no effect and can cause issues in some versions —
-        # leave options at defaults which verify exp, nbf, iat, aud, and sig.
+        if alg in ("HS256", "HS384", "HS512"):
+            key = secret
+        elif alg in ("ES256", "RS256", "EdDSA"):
+            # Supabase projects with asymmetric signing keys: verify against the
+            # project's public JWKS. alg=none and unknown algorithms stay blocked.
+            from .config import get_settings
+
+            base = get_settings().supabase_url.rstrip("/")
+            if not base:
+                raise ValueError("SUPABASE_URL is required to verify asymmetric tokens")
+            client = _jwks_clients.get(base)
+            if client is None:
+                client = jwt.PyJWKClient(f"{base}/auth/v1/.well-known/jwks.json", cache_keys=True)
+                _jwks_clients[base] = client
+            key = client.get_signing_key_from_jwt(token).key
+        else:
+            raise ValueError(f"Unsupported token algorithm '{alg}'.")
+
         return jwt.decode(
             token,
-            secret,
+            key,
             algorithms=[alg],
             audience="authenticated",
         )
