@@ -586,6 +586,42 @@ def check_local_llm_endpoint(base_url: str, timeout_s: float = 2.0) -> tuple[boo
         return False, f"unreachable ({health_url}): {exc}"
 
 
+_LOCAL_PROBE_TTL_S = 30.0
+_local_probe: tuple[float, bool] = (0.0, False)
+
+
+def _local_config(settings: Any, generic_model: str) -> Optional[LLMProviderConfig]:
+    local_model = generic_model or getattr(settings, "local_llm_path", "")
+    local_base_model = getattr(settings, "local_llm_base_model", "")
+    if not local_model and not local_base_model:
+        return None
+    return LLMProviderConfig(
+        LOCAL_PROVIDER,
+        "",
+        local_base_model or local_model,
+        options={
+            "local_model_path": local_model,
+            "base_model": local_base_model,
+            "adapter_path": getattr(settings, "local_llm_adapter_path", ""),
+            "base_url": getattr(settings, "local_llm_base_url", ""),
+            "api_key": getattr(settings, "local_llm_api_key", ""),
+            "device": getattr(settings, "local_llm_device", "auto"),
+            "dtype": getattr(settings, "local_llm_dtype", "auto"),
+        },
+    )
+
+
+def _local_available(settings: Any) -> bool:
+    """True when the local LLM server answers its health check (cached for 30 s)."""
+    global _local_probe
+    now = time.monotonic()
+    if now - _local_probe[0] < _LOCAL_PROBE_TTL_S:
+        return _local_probe[1]
+    ok, _ = check_local_llm_endpoint(getattr(settings, "local_llm_base_url", ""), timeout_s=1.0)
+    _local_probe = (now, ok)
+    return ok
+
+
 def resolve_provider_config(settings: Any) -> Optional[LLMProviderConfig]:
     """Resolve the active provider from settings, honoring explicit override first."""
     preferred = getattr(settings, "normalized_llm_provider", AUTO_PROVIDER)
@@ -624,6 +660,11 @@ def resolve_provider_config(settings: Any) -> Optional[LLMProviderConfig]:
             },
         )
 
+    # auto: the local model first, Groq / Airforce only when it is not reachable.
+    local_cfg = _local_config(settings, generic_model)
+    if local_cfg is not None and _local_available(settings):
+        return local_cfg
+
     groq_api_key = getattr(settings, "groq_api_key", "")
     if groq_api_key:
         return LLMProviderConfig(GROQ_PROVIDER, groq_api_key, generic_model or getattr(settings, "groq_model", "llama-3.3-70b-versatile"))
@@ -632,26 +673,7 @@ def resolve_provider_config(settings: Any) -> Optional[LLMProviderConfig]:
     if airforce_api_key:
         return LLMProviderConfig(AIRFORCE_PROVIDER, airforce_api_key, generic_model or getattr(settings, "airforce_model", "deepseek-v3"))
 
-    local_model = generic_model or getattr(settings, "local_llm_path", "")
-    local_base_model = getattr(settings, "local_llm_base_model", "")
-    local_adapter_path = getattr(settings, "local_llm_adapter_path", "")
-    if local_model or local_base_model:
-        return LLMProviderConfig(
-            LOCAL_PROVIDER,
-            "",
-            local_base_model or local_model,
-            options={
-                "local_model_path": local_model,
-                "base_model": local_base_model,
-                "adapter_path": local_adapter_path,
-                "base_url": getattr(settings, "local_llm_base_url", ""),
-                "api_key": getattr(settings, "local_llm_api_key", ""),
-                "device": getattr(settings, "local_llm_device", "auto"),
-                "dtype": getattr(settings, "local_llm_dtype", "auto"),
-            },
-        )
-
-    return None
+    return local_cfg  # nothing else configured; let the local error surface
 
 
 async def stream_llm(

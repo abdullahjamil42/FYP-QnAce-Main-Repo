@@ -329,6 +329,70 @@ async def _synthesize_edge(text: str, voice: str, rate: str = "+0%") -> TTSResul
     return TTSResult(pcm, DEFAULT_SAMPLE_RATE, dur, ms, "edge-tts")
 
 
+# Cloud providers are skipped for a while after a failure so one outage does not add
+# a failed request to every sentence.
+_COOLDOWN_S = 60.0
+_provider_down_until: dict[str, float] = {}
+
+
+def _provider_ok(name: str) -> bool:
+    return time.monotonic() >= _provider_down_until.get(name, 0.0)
+
+
+def _provider_failed(name: str, exc: Exception) -> None:
+    _provider_down_until[name] = time.monotonic() + _COOLDOWN_S
+    logger.warning("%s TTS failed (%s) — skipping it for %.0fs", name, exc, _COOLDOWN_S)
+
+
+async def _synthesize_elevenlabs(text: str, api_key: str, voice_id: str, model: str) -> TTSResult:
+    """ElevenLabs REST TTS, raw 24 kHz PCM (available on the free plan)."""
+    import httpx
+
+    t0 = time.perf_counter()
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        resp = await client.post(
+            f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}",
+            params={"output_format": f"pcm_{DEFAULT_SAMPLE_RATE}"},
+            headers={"xi-api-key": api_key, "Content-Type": "application/json"},
+            json={"text": text, "model_id": model},
+        )
+        resp.raise_for_status()
+    pcm = np.frombuffer(resp.content, dtype=np.int16).copy()
+    if pcm.size == 0:
+        raise RuntimeError("empty audio")
+    dur = len(pcm) / DEFAULT_SAMPLE_RATE
+    ms = (time.perf_counter() - t0) * 1000.0
+    logger.info("elevenlabs: %.1fs audio in %.0fms (%d chars)", dur, ms, len(text))
+    return TTSResult(pcm, DEFAULT_SAMPLE_RATE, dur, ms, "elevenlabs")
+
+
+async def _synthesize_deepgram(text: str, api_key: str, model: str) -> TTSResult:
+    """Deepgram Aura TTS, raw 24 kHz linear16."""
+    import httpx
+
+    t0 = time.perf_counter()
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        resp = await client.post(
+            "https://api.deepgram.com/v1/speak",
+            params={
+                "model": model,
+                "encoding": "linear16",
+                "sample_rate": DEFAULT_SAMPLE_RATE,
+                "container": "none",
+            },
+            headers={"Authorization": f"Token {api_key}", "Content-Type": "application/json"},
+            json={"text": text},
+        )
+        resp.raise_for_status()
+    pcm = np.frombuffer(resp.content, dtype=np.int16).copy()
+    if pcm.size == 0:
+        raise RuntimeError("empty audio")
+    dur = len(pcm) / DEFAULT_SAMPLE_RATE
+    ms = (time.perf_counter() - t0) * 1000.0
+    logger.info("deepgram: %.1fs audio in %.0fms (%d chars)", dur, ms, len(text))
+    return TTSResult(pcm, DEFAULT_SAMPLE_RATE, dur, ms, "deepgram")
+
+
 def _synthesize_tone(text: str, freq: float = 330.0) -> TTSResult:
     """Fallback: generate a gentle tone whose duration matches speaking pace."""
     words = max(len(text.split()), 1)
@@ -365,9 +429,13 @@ class TTSEngine:
     TTS engine manager.
 
     Priority:
-      1. ChatterBox Turbo (local GPU, 350M params, low-latency)
-      2. edge-tts (Microsoft Azure, async, internet required)
-      3. Tone generator (always works)
+      1. ChatterBox Turbo (local, 350M params, low-latency)
+      2. ElevenLabs (cloud, needs ELEVENLABS_API_KEY)
+      3. Deepgram Aura (cloud, needs DEEPGRAM_API_KEY)
+      4. edge-tts (Microsoft Azure, async, internet required)
+      5. Tone generator (always works)
+
+    The cloud engines are only used when the local model is unavailable.
     """
 
     def __init__(
@@ -381,20 +449,59 @@ class TTSEngine:
         self.chatterbox_model: Any = None
         self.chatterbox_device = chatterbox_device
         self._cb_lock = asyncio.Lock()
+        try:
+            from ..config import get_settings
+
+            cfg = get_settings()
+            self._el_key = cfg.elevenlabs_api_key.strip()
+            self._el_voice = cfg.elevenlabs_voice_id
+            self._el_model = cfg.elevenlabs_model
+            self._dg_key = cfg.deepgram_api_key.strip()
+            self._dg_model = cfg.deepgram_tts_model
+        except Exception:
+            self._el_key = self._dg_key = ""
+            self._el_voice = self._el_model = self._dg_model = ""
         self._engine_name = self._detect_engine()
+
+    async def _synthesize_fallbacks(self, text: str, voice: str) -> TTSResult:
+        """Cloud chain used when the local model is not available."""
+        if self._el_key and _provider_ok("elevenlabs"):
+            try:
+                return await _synthesize_elevenlabs(text, self._el_key, self._el_voice, self._el_model)
+            except Exception as exc:
+                _provider_failed("elevenlabs", exc)
+        if self._dg_key and _provider_ok("deepgram"):
+            try:
+                return await _synthesize_deepgram(text, self._dg_key, self._dg_model)
+            except Exception as exc:
+                _provider_failed("deepgram", exc)
+        try:
+            import edge_tts  # noqa: F401
+
+            return await _synthesize_edge(text, voice)
+        except Exception as exc:
+            logger.warning("edge-tts unavailable (%s) — falling back to tone", exc)
+            return _synthesize_tone(text)
 
     def _disable_chatterbox(self, reason: str) -> None:
         if self._engine_name != "chatterbox-turbo":
             return
         self.chatterbox_model = None
-        try:
-            import edge_tts  # noqa: F401
-            self._engine_name = "edge-tts"
-        except ImportError:
-            self._engine_name = "tone-generator"
+        self._engine_name = self._fallback_engine_name()
         logger.warning(
             "Disabling ChatterBox TTS (%s) — switching to %s", reason, self._engine_name
         )
+
+    def _fallback_engine_name(self) -> str:
+        if self._el_key:
+            return "elevenlabs"
+        if self._dg_key:
+            return "deepgram"
+        try:
+            import edge_tts  # noqa: F401
+            return "edge-tts"
+        except ImportError:
+            return "tone-generator"
 
     def _detect_engine(self) -> str:
         # If explicitly set to edge, skip ChatterBox
@@ -418,13 +525,9 @@ class TTSEngine:
         if self.backend == "chatterbox":
             logger.warning("ChatterBox requested but unavailable — using fallback backend")
 
-        try:
-            import edge_tts  # noqa: F401
-            logger.info("TTS engine: edge-tts (Microsoft Azure)")
-            return "edge-tts"
-        except ImportError:
-            logger.info("TTS engine: tone generator (fallback)")
-            return "tone-generator"
+        name = self._fallback_engine_name()
+        logger.info("TTS engine: %s (local ChatterBox unavailable)", name)
+        return name
 
     @property
     def engine_name(self) -> str:
@@ -442,23 +545,20 @@ class TTSEngine:
 
         if self._engine_name == "chatterbox-turbo":
             return await self._synthesize_chatterbox(text)
-        if self._engine_name == "edge-tts":
+        if self.backend == "edge":
             try:
                 return await _synthesize_edge(text, effective_voice)
             except Exception as exc:
                 logger.warning("edge-tts failed (%s) — falling back to tone", exc)
                 return _synthesize_tone(text)
-        return _synthesize_tone(text)
+        return await self._synthesize_fallbacks(text, effective_voice)
 
     async def _synthesize_chatterbox(self, text: str) -> TTSResult:
         """Synthesize with ChatterBox Turbo TTS."""
         async with self._cb_lock:
             if self.chatterbox_model is None:
                 logger.warning("ChatterBox TTS requested without a loaded model — falling back")
-                try:
-                    return await _synthesize_edge(text, self.voice)
-                except Exception:
-                    return _synthesize_tone(text)
+                return await self._synthesize_fallbacks(text, self.voice)
 
             disable_cudnn = _should_disable_cudnn()
 
@@ -495,17 +595,11 @@ class TTSEngine:
                 ms = (time.perf_counter() - t0) * 1000.0
                 logger.warning("ChatterBox TTS timed out after %.0fms — falling back", ms)
                 self._disable_chatterbox(f"timeout after {ms:.0f}ms")
-                try:
-                    return await _synthesize_edge(text, self.voice)
-                except Exception:
-                    return _synthesize_tone(text)
+                return await self._synthesize_fallbacks(text, self.voice)
             except Exception as exc:
                 logger.warning("ChatterBox TTS synth failed (%s) — falling back", exc)
                 self._disable_chatterbox(str(exc))
-                try:
-                    return await _synthesize_edge(text, self.voice)
-                except Exception:
-                    return _synthesize_tone(text)
+                return await self._synthesize_fallbacks(text, self.voice)
 
 
 def create_tts_engine(

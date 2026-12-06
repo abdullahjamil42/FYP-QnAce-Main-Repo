@@ -34,6 +34,14 @@ class Settings(BaseSettings):
     groq_api_key: str = Field("", alias="GROQ_API_KEY")
     airforce_api_key: str = Field("", alias="AIRFORCE_API_KEY")
 
+    # ── Cloud speech fallbacks (used only when the local models are unavailable) ──
+    elevenlabs_api_key: str = Field("", alias="ELEVENLABS_API_KEY")
+    elevenlabs_voice_id: str = Field("JBFqnCBsd6RMkjVDRZzb", alias="QACE_ELEVENLABS_VOICE_ID")  # "George"
+    elevenlabs_model: str = Field("eleven_flash_v2_5", alias="QACE_ELEVENLABS_MODEL")
+    deepgram_api_key: str = Field("", alias="DEEPGRAM_API_KEY")
+    deepgram_tts_model: str = Field("aura-2-orion-en", alias="QACE_DEEPGRAM_TTS_MODEL")
+    deepgram_stt_model: str = Field("nova-3", alias="QACE_DEEPGRAM_STT_MODEL")
+
     # ── Models ──
     model_dir: str = Field(str(_REPO_ROOT / "models"), alias="QACE_MODEL_DIR")
     whisper_model: str = Field("small.en", alias="QACE_WHISPER_MODEL")

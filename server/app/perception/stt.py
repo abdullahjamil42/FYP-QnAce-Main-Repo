@@ -34,6 +34,67 @@ class STTResult:
 FILLER_WORDS = {"um", "uh", "uhm", "umm", "er", "ah", "like", "you know", "basically", "actually"}
 
 
+def _transcribe_deepgram(audio: np.ndarray) -> STTResult:
+    """Cloud fallback: Deepgram prerecorded STT, used only when local Whisper is unavailable."""
+    import io
+    import wave
+
+    import httpx
+
+    from ..config import get_settings
+
+    cfg = get_settings()
+    key = cfg.deepgram_api_key.strip()
+    if not key:
+        return STTResult()
+
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16_000)
+        w.writeframes(audio.astype(np.int16).tobytes())
+
+    duration_s = len(audio) / 16_000
+    t0 = time.perf_counter()
+    try:
+        resp = httpx.post(
+            "https://api.deepgram.com/v1/listen",
+            params={
+                "model": cfg.deepgram_stt_model,
+                "language": "en",
+                "punctuate": "true",
+                "smart_format": "true",
+                "filler_words": "true",  # keep um/uh so filler detection still works
+            },
+            headers={"Authorization": f"Token {key}", "Content-Type": "audio/wav"},
+            content=buf.getvalue(),
+            timeout=30.0,
+        )
+        resp.raise_for_status()
+        alt = resp.json()["results"]["channels"][0]["alternatives"][0]
+    except Exception as exc:
+        logger.error("Deepgram STT error: %s", exc)
+        return STTResult()
+
+    text = (alt.get("transcript") or "").strip()
+    words = [
+        {
+            "word": w.get("word", ""),
+            "start": round(float(w.get("start", 0.0)), 3),
+            "end": round(float(w.get("end", 0.0)), 3),
+            "probability": round(float(w.get("confidence", 0.0)), 3),
+        }
+        for w in alt.get("words", [])
+    ]
+    filler_count = sum(1 for w in words if w["word"].strip(".,?! ").lower() in FILLER_WORDS)
+    word_count = len(text.split())
+    wpm = word_count / duration_s * 60.0 if duration_s > 0 else 0.0
+    ms = (time.perf_counter() - t0) * 1000.0
+    logger.info("STT (deepgram): '%s' (%.0f ms, %d words)", text[:80], ms, word_count)
+    return STTResult(text=text, words=words, language="en", inference_ms=round(ms, 1), wpm=round(wpm, 1), filler_count=filler_count)
+
+
 def transcribe(audio: np.ndarray, whisper_model: Any) -> STTResult:
     """
     Transcribe int16 @ 16 kHz audio using Faster-Whisper.
@@ -42,8 +103,10 @@ def transcribe(audio: np.ndarray, whisper_model: Any) -> STTResult:
     Falls back to empty result if model is unavailable.
     """
     if whisper_model is None:
-        logger.warning("Whisper model not loaded — returning empty transcript")
-        return STTResult()
+        result = _transcribe_deepgram(audio)
+        if not result.text:
+            logger.warning("Whisper model not loaded and no cloud STT result — returning empty transcript")
+        return result
 
     # Convert int16 → float32 normalised [-1, 1]
     audio_f32 = audio.astype(np.float32) / 32768.0
