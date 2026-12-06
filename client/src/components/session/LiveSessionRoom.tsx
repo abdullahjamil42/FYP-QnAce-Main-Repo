@@ -444,7 +444,7 @@ export default function LiveSessionRoom() {
             <button
               onClick={handleStopAndSave}
               disabled={!isConnected}
-              className="flex h-11 items-center gap-2 rounded-full bg-red-500 px-5 text-sm font-medium text-white transition hover:bg-red-400 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-red-500 px-4 sm:px-5 text-sm font-medium text-white transition hover:bg-red-400 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Square size={14} strokeWidth={2} fill="currentColor" />
               End and save
