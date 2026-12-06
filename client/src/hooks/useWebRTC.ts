@@ -135,9 +135,17 @@ export function useWebRTC() {
       }
 
       // 2. Create RTCPeerConnection
-      const pc = new RTCPeerConnection({
-        iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-      });
+      const iceServers: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }];
+      // Optional TURN relay for users behind strict networks (set all three in Vercel).
+      const turnUrl = process.env.NEXT_PUBLIC_TURN_URL;
+      if (turnUrl && process.env.NEXT_PUBLIC_TURN_USERNAME && process.env.NEXT_PUBLIC_TURN_CREDENTIAL) {
+        iceServers.push({
+          urls: turnUrl.split(",").map((u) => u.trim()),
+          username: process.env.NEXT_PUBLIC_TURN_USERNAME,
+          credential: process.env.NEXT_PUBLIC_TURN_CREDENTIAL,
+        });
+      }
+      const pc = new RTCPeerConnection({ iceServers });
       pcRef.current = pc;
 
       // 3. Add audio track

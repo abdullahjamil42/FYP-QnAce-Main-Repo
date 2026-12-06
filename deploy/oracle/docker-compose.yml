@@ -1,0 +1,26 @@
+# Host networking on purpose: WebRTC (aiortc) picks random UDP ports for media,
+# and Docker port maps cannot cover that range.
+services:
+  backend:
+    build:
+      context: ../..
+      dockerfile: deploy/oracle/Dockerfile
+    network_mode: host
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+
+  caddy:
+    image: caddy:2
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+
+volumes:
+  hf-cache:
+  caddy-data:

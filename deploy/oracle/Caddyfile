@@ -1,0 +1,4 @@
+# HTTPS for the API and the signalling WebSocket. Certificates are fetched automatically.
+{$DOMAIN} {
+	reverse_proxy 127.0.0.1:8000
+}
