@@ -438,6 +438,9 @@ def _classifier_system_prompt() -> str:
         ""
         "ACKNOWLEDGE_IDK rule: if you select ACKNOWLEDGE_IDK, you must not select CHALLENGE or CONFRONT on the immediately following turn. "
         ""
+        "RUBRIC USE: the payload's ideal_answer_rubric lists what a strong answer covers. "
+        "If a key point from it is clearly missing from the candidate's answer and probe_count is below 2, choose PROBE_GAP. "
+        "If they covered the points but only superficially, choose PROBE_DEPTH. "
         "ADVANCE rule: use ADVANCE when the answer was strong, or probe_count is 2 or higher, or the topic has been covered from multiple angles. "
         "Never output anything other than a single valid JSON object."
     )
@@ -539,6 +542,8 @@ def _build_mode_prompt(mode: str, redirect_count: int, active_flags: list[str], 
         "PROBE_GAP": (
             "The candidate missed an important dimension of the question. "
             "Acknowledge what they covered, then ask about the specific missing part. "
+            "Use ideal_answer_rubric to pick the single most important missing point and ask about it, "
+            "without naming or revealing the rubric. "
             "Your follow-up should sound like a natural clarifying question from an experienced interviewer, "
             "not a teacher correcting a student. "
             "IMPORTANT: You are continuing the same question — do NOT introduce a new topic. "

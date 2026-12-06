@@ -1198,6 +1198,13 @@ async def handle_offer(req: OfferRequest, user_id: str | None = _Depends(_requir
             # Pass the full accumulated answer so the LLM sees everything the
             # user has said for this question, not just the latest segment.
             full_answer_so_far = session.get("current_answer_transcript") or result.text
+            # What a strong answer covers for THIS question (from the bank), then RAG passages.
+            bank_rubric = next(
+                (str(q.get("ideal_approach") or "") for q in questions if q.get("text") == current_question),
+                "",
+            )
+            if bank_rubric:
+                rubric_context = bank_rubric + ("\n---\n" + rubric_context if rubric_context else "")
             turn_result = await interviewer_intel.generate_interviewer_turn(
                 transcript=full_answer_so_far,
                 current_question=current_question,

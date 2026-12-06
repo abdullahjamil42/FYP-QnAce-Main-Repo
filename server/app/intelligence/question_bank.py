@@ -21,85 +21,22 @@ _DSA_FILE = _REPO_ROOT / "dsa_final_a_plus.json"
 
 _dsa_questions: list[dict[str, Any]] | None = None
 
+from .question_content import BEHAVIORAL as _BEHAVIORAL
+from .question_content import CLOSING as _CLOSING
+from .question_content import ROLE_QUESTIONS as _ROLE_QUESTIONS
+
 ROLE_SPECIFIC_QUESTIONS: dict[str, list[str]] = {
-    "cloud_computing": [
-        "How would you design a highly available multi-region deployment on AWS or Azure?",
-        "Explain the trade-offs between serverless and containerized architectures.",
-        "How do you handle secrets management and IAM policies in a cloud-native environment?",
-        "Describe your approach to cost optimization in a cloud infrastructure.",
-        "How would you set up a CI/CD pipeline with blue-green deployments?",
-        "Explain how you would design a disaster recovery strategy for a cloud application.",
-        "What is your approach to monitoring and observability in distributed cloud systems?",
-        "How do you handle auto-scaling for unpredictable traffic patterns?",
-        "Describe the networking considerations when designing a multi-VPC architecture.",
-        "How would you migrate a monolithic on-prem application to microservices in the cloud?",
-    ],
-    "ai_engineering": [
-        "Walk me through your approach to deploying a machine learning model to production.",
-        "How do you handle model versioning and A/B testing in an ML pipeline?",
-        "Explain the trade-offs between batch and real-time inference serving.",
-        "How do you detect and mitigate model drift in production?",
-        "Describe your approach to feature engineering and feature stores.",
-        "How would you design a data pipeline for training at scale?",
-        "What MLOps practices do you consider essential for production ML systems?",
-        "How do you handle GPU resource allocation for training and inference?",
-        "Explain how you would build a RAG system for a domain-specific application.",
-        "How do you evaluate model performance beyond accuracy metrics?",
-    ],
-    "data_scientist": [
-        "How do you approach a new dataset — what is your exploratory data analysis workflow?",
-        "Explain the difference between correlation and causation with a real-world example.",
-        "How do you handle class imbalance in a classification problem?",
-        "Describe your approach to feature selection and dimensionality reduction.",
-        "How do you design and interpret A/B tests?",
-        "Walk me through how you would build a recommendation system from scratch.",
-        "How do you communicate statistical findings to non-technical stakeholders?",
-        "Explain the bias-variance trade-off and how it influences model selection.",
-        "How do you handle missing data in your analysis pipeline?",
-        "Describe a situation where your model failed and what you learned from it.",
-    ],
-    "web_engineering": [
-        "How would you optimize the performance of a React application with slow renders?",
-        "Explain the trade-offs between SSR, SSG, and CSR in a Next.js application.",
-        "How do you handle authentication and session management in a web app?",
-        "Describe your approach to designing a responsive and accessible UI.",
-        "How do you structure a REST API for maintainability and versioning?",
-        "Explain how you would implement real-time features using WebSockets.",
-        "How do you handle state management in a complex single-page application?",
-        "Describe your approach to frontend testing — unit, integration, and e2e.",
-        "How would you design a CDN caching strategy for a content-heavy site?",
-        "How do you handle API error states and provide good user experience?",
-    ],
-    "software_engineer": [
-        "Explain a complex system you designed. What were the core components and trade-offs?",
-        "Tell me about a production bug you diagnosed. How did you isolate and fix it?",
-        "How do you design a REST API for reliability and versioning?",
-        "Describe a time you improved application performance. What metrics moved?",
-        "How would you design caching for a high-traffic read-heavy service?",
-        "What testing strategy do you use across unit, integration, and end-to-end tests?",
-        "Describe a difficult code review discussion and how you resolved it.",
-        "If you had to scale this app to 10x users, what would you change first?",
-        "How do you approach technical debt — when do you refactor vs ship?",
-        "Walk me through how you would design a rate limiter from scratch.",
-    ],
+    role: [q for q, _ in items] for role, items in _ROLE_QUESTIONS.items()
 }
+BEHAVIORAL_QUESTIONS: list[str] = [q for q, _ in _BEHAVIORAL]
+CLOSING_QUESTIONS: list[str] = [q for q, _ in _CLOSING]
 
-BEHAVIORAL_QUESTIONS: list[str] = [
-    "Tell me about yourself and your professional background.",
-    "Describe a time you had a conflict with a teammate. How did you resolve it?",
-    "Give me an example of a project where you led or took initiative.",
-    "Tell me about a time you failed at something. What did you learn from it?",
-    "How do you prioritize tasks when everything feels urgent?",
-    "Describe a situation where you had to learn something new quickly under pressure.",
-    "What motivates you in your work, and what kind of team culture do you thrive in?",
-    "Tell me about a time you received critical feedback. How did you respond?",
-]
-
-CLOSING_QUESTIONS: list[str] = [
-    "What are your salary expectations for this role?",
-    "Do you have any questions for us about the role or the team?",
-    "When would you be available to start if you were offered this position?",
-]
+# question text -> what a strong answer covers (never spoken; shown to the interviewer model)
+RUBRICS: dict[str, str] = {
+    q: r
+    for items in (*_ROLE_QUESTIONS.values(), _BEHAVIORAL, _CLOSING)
+    for q, r in items
+}
 
 
 def _load_dsa_questions() -> list[dict[str, Any]]:
@@ -265,14 +202,19 @@ def generate_question_set(
 
     # Behavioral (front)
     rng.shuffle(behavioral_pool)
-    selected_behavioral = [_format_behavioral_question(q) for q in behavioral_pool[:behavioral_count]]
+    selected_behavioral = []
+    for q in behavioral_pool[:behavioral_count]:
+        item = _format_behavioral_question(q)
+        item["ideal_approach"] = RUBRICS.get(q, "")
+        selected_behavioral.append(item)
 
     # Technical (middle, shuffled together)
     rng.shuffle(role_questions)
-    selected_role = [
-        _format_role_question(_adapt_question_to_cv(q, cv), role_key)
-        for q in role_questions[:role_count]
-    ]
+    selected_role = []
+    for q in role_questions[:role_count]:
+        item = _format_role_question(_adapt_question_to_cv(q, cv), role_key)
+        item["ideal_approach"] = RUBRICS.get(q, "")
+        selected_role.append(item)
 
     # CV-personalised questions (if provided) sit alongside role questions
     selected_cv = [_format_cv_question(q, role_key) for q in (cv_questions or [])]
@@ -282,7 +224,11 @@ def generate_question_set(
 
     # Closing (end, never shuffled into the middle)
     rng.shuffle(closing_pool)
-    selected_closing = [_format_closing_question(q) for q in closing_pool[:closing_count]]
+    selected_closing = []
+    for q in closing_pool[:closing_count]:
+        item = _format_closing_question(q)
+        item["ideal_approach"] = RUBRICS.get(q, "")
+        selected_closing.append(item)
 
     # Fix 3: question_bank[0] must be a technical question so that the first
     # bank question delivered by _start_question_flow(0) is never a behavioral
