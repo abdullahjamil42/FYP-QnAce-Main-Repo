@@ -16,6 +16,18 @@ export default function InterviewerVideo({ speaking, fallback }: { speaking: boo
   const [ready, setReady] = useState({ idle: false, talk: false });
   const [failed, setFailed] = useState(false);
 
+  // The video can become playable before React attaches onCanPlay (server-rendered
+  // markup), so also check the state directly on mount.
+  useEffect(() => {
+    const idle = idleRef.current;
+    const talk = talkRef.current;
+    setReady({
+      idle: !!idle && idle.readyState >= 3,
+      talk: !!talk && talk.readyState >= 3,
+    });
+    if (idle?.error || talk?.error) setFailed(true);
+  }, []);
+
   useEffect(() => {
     // Autoplay can be blocked until the user has interacted; Join provides that gesture.
     void idleRef.current?.play().catch(() => {});
