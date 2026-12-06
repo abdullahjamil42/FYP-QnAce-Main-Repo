@@ -112,6 +112,8 @@ def _build_question_prompt(session: dict[str, Any], q_index: int) -> str:
     if q_index < 0 or q_index >= len(questions):
         return ""
     q = questions[q_index]
+    if q.get("adapted"):
+        return q.get("text", "")  # already written to flow from the last answer
     if q_index == 0:
         return f"Great introduction. First question: {q.get('text', '')}"
     return f"Next question: {q.get('text', '')}"
@@ -633,6 +635,27 @@ async def handle_offer(req: OfferRequest, user_id: str | None = _Depends(_requir
             session["backchannel_active"] = False
 
         q = questions[q_index]
+
+        # Adaptive wording: bridge from what the candidate just said, use their CV, and match
+        # difficulty to how they are doing. Falls back to the bank text on any problem.
+        if not q.get("adapted"):
+            try:
+                from ..intelligence.adaptive import adapt_question
+
+                adapted = await adapt_question(
+                    planned=q,
+                    history=session.get("interviewer_history") or [],
+                    per_question_scores=session.get("per_question_scores", []),
+                    cv_summary=session.get("cv_summary", ""),
+                    settings=settings,
+                )
+                if adapted:
+                    q["original_text"] = q.get("text", "")
+                    q["text"] = adapted
+                    q["adapted"] = True
+            except Exception as exc:
+                logger.warning("Adaptive question failed: %s", exc)
+
         # Gap 3: voice locked per session at bootstrap, not per question type
         session["current_voice"] = session.get("interviewer_voice", "male")
         voice_label = _get_current_voice(session)
