@@ -28,7 +28,7 @@ export default function SimliAvatar({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const [bg, setBg] = useState<string | null>(null);
+  const [edges, setEdges] = useState<{ left: string; right: string } | null>(null);
   const clientRef = useRef<SimliClient | null>(null);
   const attachedRef = useRef<MediaStreamTrack | null>(null);
   const [started, setStarted] = useState(false);
@@ -97,21 +97,30 @@ export default function SimliAvatar({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [started, track]);
 
-  // The avatar backdrop is one flat color: sample it from the top-left corner of the video and
-  // fill the whole tile with it, so the bars beside the square picture look like part of it.
+  // The avatar is a square picture on a wide tile. Sample its left and right edge colors at
+  // several heights and fill each side bar with that vertical gradient, so the bars continue
+  // the picture's backdrop with no seam.
   useEffect(() => {
     if (!live) return;
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 1;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const stops = [0.02, 0.25, 0.5, 0.75, 0.98];
     const sample = () => {
       const v = videoRef.current;
       if (!ctx || !v || !v.videoWidth) return;
+      const column = (x: number) =>
+        "linear-gradient(to bottom, " +
+        stops
+          .map((f) => {
+            ctx.drawImage(v, x, Math.round((v.videoHeight - 4) * f), 4, 4, 0, 0, 1, 1);
+            const d = ctx.getImageData(0, 0, 1, 1).data;
+            return `rgb(${d[0]}, ${d[1]}, ${d[2]}) ${Math.round(f * 100)}%`;
+          })
+          .join(", ") +
+        ")";
       try {
-        const n = Math.max(4, Math.round(v.videoWidth * 0.02));
-        ctx.drawImage(v, 2, 2, n, n, 0, 0, 1, 1);
-        const d = ctx.getImageData(0, 0, 1, 1).data;
-        setBg(`rgb(${d[0]}, ${d[1]}, ${d[2]})`);
+        setEdges({ left: column(0), right: column(v.videoWidth - 4) });
       } catch {
         /* video not readable yet */
       }
@@ -126,8 +135,13 @@ export default function SimliAvatar({
       {!live && fallback}
       <div
         aria-hidden="true"
-        className={`absolute inset-0 transition-opacity duration-300 ${live ? "opacity-100" : "opacity-0"}`}
-        style={{ backgroundColor: bg ?? "transparent" }}
+        className={`absolute inset-y-0 left-0 w-1/2 transition-opacity duration-300 ${live ? "opacity-100" : "opacity-0"}`}
+        style={{ backgroundImage: edges?.left }}
+      />
+      <div
+        aria-hidden="true"
+        className={`absolute inset-y-0 right-0 w-1/2 transition-opacity duration-300 ${live ? "opacity-100" : "opacity-0"}`}
+        style={{ backgroundImage: edges?.right }}
       />
       <video
         ref={videoRef}
@@ -136,7 +150,6 @@ export default function SimliAvatar({
         muted
         aria-hidden="true"
         className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ${live ? "opacity-100" : "opacity-0"}`}
-        style={{ maskImage: "linear-gradient(to right, transparent, #000 4%, #000 96%, transparent)", WebkitMaskImage: "linear-gradient(to right, transparent, #000 4%, #000 96%, transparent)" }}
       />
       <audio ref={audioRef} autoPlay />
     </>
