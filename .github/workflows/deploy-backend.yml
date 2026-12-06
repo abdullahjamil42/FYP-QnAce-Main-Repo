@@ -1,0 +1,45 @@
+name: Deploy backend to Oracle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "server/**"
+      - "deploy/oracle/**"
+      - ".github/workflows/deploy-backend.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Set up SSH
+        env:
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          VM_HOST: ${{ secrets.VM_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VM_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$VM_HOST" >> ~/.ssh/known_hosts
+
+      - name: Pull and rebuild on the VM
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+        run: |
+          ssh -i ~/.ssh/id_deploy "$VM_USER@$VM_HOST" 'set -e
+            cd ~/FYP-QnAce-Main-Repo
+            git fetch origin main
+            git checkout main
+            git reset --hard origin/main
+            cd deploy/oracle
+            sudo docker compose up -d --build
+            sudo docker image prune -f
+            sleep 8
+            curl -fsS http://localhost:8000/health'
