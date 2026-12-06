@@ -2,18 +2,17 @@
 
 import Link from "next/link";
 import { FormEvent, Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import AuthSplitLayout from "@/components/AuthSplitLayout";
 import { getSupabaseClient, hasSupabaseEnv, markLoginNow } from "@/lib/supabase";
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const expired = searchParams.get("reason") === "expired";
   const verified = searchParams.get("verified") === "1";
   const verifyFailed = searchParams.get("reason") === "verify_failed";
   const passwordReset = searchParams.get("reason") === "password_reset";
-  const nextPath = searchParams.get("next") || "/setup";
+  const nextPath = searchParams.get("next") || "/dashboard";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -60,8 +59,10 @@ function LoginForm() {
     const safeNext =
       nextPath.startsWith("/") && !nextPath.startsWith("//")
         ? nextPath
-        : "/setup";
-    router.push(safeNext);
+        : "/dashboard";
+    // Full page load: the router cache can hold a stale "logged out, go to /login" answer
+    // for the target page (common on mobile after a prefetch), which bounced users back.
+    window.location.assign(safeNext);
   }
 
   async function handleResendVerification() {
