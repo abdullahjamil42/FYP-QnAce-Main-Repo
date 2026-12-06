@@ -1,21 +1,14 @@
-# Q&Ace backend for a free cloud VM. Cloud-first: no model downloads at build time.
-# STT/TTS/LLM go to Deepgram and Groq; the small local Whisper and the VAD still load.
+# Q&Ace backend for a small free VM (1 GB). Cloud-first: no model downloads, no torch.
 # Build from the repo root:  docker build -f deploy/oracle/Dockerfile -t qace-backend .
 FROM python:3.11-slim
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libavcodec-dev libavformat-dev libavutil-dev libswresample-dev libswscale-dev \
-    libavdevice-dev libavfilter-dev libopus-dev libvpx-dev libsrtp2-dev \
-    pkg-config gcc g++ wget ffmpeg \
-    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 COPY deploy/oracle/requirements-cloud.txt requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Silero VAD (~2 MB) for turn detection
 RUN mkdir -p models/silero-vad && \
-    wget -q -O models/silero-vad/silero_vad.onnx \
-    https://github.com/snakers4/silero-vad/raw/master/src/silero_vad/data/silero_vad.onnx
+    python -c "import urllib.request as u; u.urlretrieve('https://github.com/snakers4/silero-vad/raw/master/src/silero_vad/data/silero_vad.onnx','models/silero-vad/silero_vad.onnx')"
 
 COPY server/ .
 COPY data/chroma/ ./data/chroma/

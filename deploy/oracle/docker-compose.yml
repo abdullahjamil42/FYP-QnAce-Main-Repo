@@ -8,8 +8,6 @@ services:
     network_mode: host
     restart: unless-stopped
     env_file: .env
-    volumes:
-      - hf-cache:/root/.cache/huggingface
 
   caddy:
     image: caddy:2
@@ -22,5 +20,4 @@ services:
       - caddy-data:/data
 
 volumes:
-  hf-cache:
   caddy-data:
