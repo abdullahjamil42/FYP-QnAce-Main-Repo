@@ -34,6 +34,24 @@ class STTResult:
 FILLER_WORDS = {"um", "uh", "uhm", "umm", "er", "ah", "like", "you know", "basically", "actually"}
 
 
+def _normalize_for_cloud(audio: np.ndarray, target_rms: float = 3000.0, max_gain: float = 12.0) -> np.ndarray:
+    """Quiet laptop mics give RMS of a few hundred; cloud STT then returns nothing. Boost to a usable level."""
+    if audio.size == 0:
+        return audio
+    f = audio.astype(np.float32)
+    rms = float(np.sqrt(np.mean(f * f)))
+    if rms < 1.0 or rms >= target_rms:
+        return audio
+    gain = min(target_rms / rms, max_gain)
+    peak = float(np.max(np.abs(f)))
+    if peak > 0:
+        gain = min(gain, 30000.0 / peak)
+    if gain <= 1.05:
+        return audio
+    logger.info("STT input boost: rms %.0f -> x%.1f", rms, gain)
+    return np.clip(f * gain, -32768, 32767).astype(np.int16)
+
+
 def _wav_bytes(audio: np.ndarray) -> bytes:
     import io
     import wave
@@ -170,7 +188,7 @@ def transcribe(audio: np.ndarray, whisper_model: Any) -> STTResult:
     Falls back to empty result if model is unavailable.
     """
     if whisper_model is None:
-        result = _transcribe_cloud(audio)
+        result = _transcribe_cloud(_normalize_for_cloud(audio))
         if not result.text:
             logger.warning("Whisper model not loaded and no cloud STT result — returning empty transcript")
         return result
