@@ -80,7 +80,7 @@ class Settings(BaseSettings):
     )
     llm_model: str = Field("", alias="QACE_LLM_MODEL")
     llm_max_tokens: int = Field(120, alias="QACE_LLM_MAX_TOKENS")
-    groq_model: str = Field("llama-3.3-70b-versatile", alias="QACE_GROQ_MODEL")
+    groq_model: str = Field("openai/gpt-oss-120b", alias="QACE_GROQ_MODEL")
     airforce_model: str = Field("gpt-4o-mini", alias="QACE_AIRFORCE_MODEL")
     local_llm_path: str = Field(
         str(_REPO_ROOT.parent),
@@ -103,11 +103,11 @@ class Settings(BaseSettings):
         alias="QACE_LOCAL_LLM_SERVER_SCRIPT",
     )
     interviewer_classifier_model: str = Field(
-        "llama-3.1-8b-instant",
+        "openai/gpt-oss-20b",
         alias="QACE_INTERVIEWER_CLASSIFIER_MODEL",
     )
     interviewer_generator_model: str = Field(
-        "llama-3.3-70b-versatile",
+        "openai/gpt-oss-120b",
         alias="QACE_INTERVIEWER_GENERATOR_MODEL",
     )
     interviewer_classifier_temperature: float = Field(

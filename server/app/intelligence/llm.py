@@ -140,7 +140,7 @@ async def stream_groq(
     transcript: str,
     system_prompt: str,
     api_key: str,
-    model: str = "llama-3.3-70b-versatile",
+    model: str = "openai/gpt-oss-120b",
     temperature: float = 0.7,
     max_tokens: int = 120,
 ) -> AsyncIterator[str]:
@@ -176,6 +176,9 @@ async def stream_groq(
         "max_tokens": max_tokens,
         "stream": True,
     }
+    if "gpt-oss" in model:
+        # Reasoning models spend max_tokens on thinking and can return an empty reply.
+        payload["reasoning_effort"] = "low"
 
     t0 = time.perf_counter()
     first_token = True
