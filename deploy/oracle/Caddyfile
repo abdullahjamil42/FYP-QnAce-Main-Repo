@@ -2,3 +2,8 @@
 {$DOMAIN} {
 	reverse_proxy 127.0.0.1:8000
 }
+
+# Second app on the same VM: AI receptionist demo (systemd service on 127.0.0.1:8100).
+brightsmile.duckdns.org {
+	reverse_proxy 127.0.0.1:8100
+}
