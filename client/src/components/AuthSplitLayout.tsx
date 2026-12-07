@@ -1,9 +1,11 @@
 "use client";
 
 import TransitionLink from "@/components/TransitionLink";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
+import { getSupabaseClient } from "@/lib/supabase";
 import Logo from "@/components/Logo";
-import BackButton from "@/components/BackButton";
 
 type AuthSplitLayoutProps = {
   mode: "login" | "signup";
@@ -13,11 +15,26 @@ type AuthSplitLayoutProps = {
 };
 
 export default function AuthSplitLayout({ mode, title, subtitle, children }: AuthSplitLayoutProps) {
+  // Already signed in: login and signup are never shown, go straight to the dashboard.
+  useEffect(() => {
+    const client = getSupabaseClient();
+    if (!client) return;
+    client.auth.getSession().then(({ data }: { data: { session: unknown } }) => {
+      if (data.session) window.location.replace("/dashboard");
+    });
+  }, []);
+
   return (
     <main className="relative flex min-h-screen flex-col overflow-hidden text-qace-text">
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-5 sm:px-6 md:px-8">
         <Logo />
-        <BackButton fallbackHref="/" />
+        <Link
+          href="/dashboard"
+          className="flex items-center gap-1 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-qace-muted transition-colors hover:text-white"
+        >
+          <ChevronLeft size={14} strokeWidth={1.5} />
+          Dashboard
+        </Link>
       </header>
 
       <section className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 gap-10 px-4 pb-12 sm:px-6 md:px-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16">
