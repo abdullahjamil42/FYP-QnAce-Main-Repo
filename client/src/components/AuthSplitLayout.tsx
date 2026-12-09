@@ -29,11 +29,11 @@ export default function AuthSplitLayout({ mode, title, subtitle, children }: Aut
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-5 sm:px-6 md:px-8">
         <Logo />
         <Link
-          href="/dashboard"
+          href="/"
           className="flex items-center gap-1 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-qace-muted transition-colors hover:text-white"
         >
           <ChevronLeft size={14} strokeWidth={1.5} />
-          Dashboard
+          Back
         </Link>
       </header>
 

@@ -11,7 +11,7 @@ import {
   loginAgeMs,
   SESSION_MAX_AGE_MS,
 } from "@/lib/supabase";
-import { LayoutDashboard, SlidersHorizontal, Video, History, Dumbbell, FileText, Settings, CircleHelp, Info, Menu, X, LogOut } from "lucide-react";
+import { LayoutDashboard, Video, History, Dumbbell, FileText, Settings, CircleHelp, Info, Menu, X, LogOut } from "lucide-react";
 import Logo from "@/components/Logo";
 import BackButton from "@/components/BackButton";
 import Footer from "@/components/Footer";
@@ -29,8 +29,8 @@ const navGroups = [
   {
     label: "Interview",
     items: [
-      { label: "Setup", href: "/setup", icon: SlidersHorizontal },
-      { label: "Live session", href: "/session/lobby", icon: Video },
+      // Setup and the session lobby/room are one flow, so one link covers both
+      { label: "Live session", href: "/setup", icon: Video, also: ["/session"] },
       { label: "Practice", href: "/practice", icon: Dumbbell },
     ],
   },
@@ -193,7 +193,7 @@ export default function AppShell({
             <p className="mb-2 px-2 text-xs text-qace-faint">{group.label}</p>
             <ul className="space-y-0.5">
               {group.items.map((item) => {
-                const active = isActive(pathname, item.href);
+                const active = [item.href, ...(("also" in item && item.also) || [])].some((h) => isActive(pathname, h));
                 const Icon = item.icon;
                 return (
                   <li key={item.href}>
