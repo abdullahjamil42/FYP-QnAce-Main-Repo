@@ -307,7 +307,10 @@ export default function LiveSessionRoom() {
     (Boolean(codingStart) || (sp.get("coding") === "1" && urlCodingProblemId.length > 0));
 
   const clock = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
-  const stageStatus = !isConnected
+  // The avatar is still loading: say so, instead of looking idle or ready.
+  const avatarLoading = (isConnecting || isConnected) && simliState === "loading";
+  const stageStatus = avatarLoading ? "Connecting"
+    : !isConnected
     ? isConnecting ? "Connecting" : "Ready to join"
     : isAnswering ? "Your turn"
     : phaseLabel === "speaking" ? "Interviewer speaking"
@@ -386,7 +389,13 @@ export default function LiveSessionRoom() {
               enabled={isConnecting || isConnected}
               voice={currentVoice === "female" ? "female" : "male"}
               onState={setSimliState}
-              fallback={<AIAvatarCard phase={isConnected ? phaseLabel : "idle"} />}
+              fallback={
+                <AIAvatarCard phase={isConnected ? phaseLabel : "idle"}>
+                  {avatarLoading && (
+                    <p className="mt-3 animate-pulse text-sm text-qace-muted" role="status">Connecting…</p>
+                  )}
+                </AIAvatarCard>
+              }
             />
 
             {!isConnected && (
