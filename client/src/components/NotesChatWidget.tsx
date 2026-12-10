@@ -151,7 +151,7 @@ export default function NotesChatWidget({ topic, section, noteContext, resetKey 
 
   return (
     <div
-      className="card-glow fixed bottom-6 right-6 z-40 flex h-[520px] w-[380px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/5  "
+      className="card-glow fixed bottom-6 right-6 z-40 flex h-[520px] w-[380px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-qace-surface shadow-2xl"
       role="dialog"
       aria-label="Notes chat"
     >
@@ -200,7 +200,7 @@ export default function NotesChatWidget({ topic, section, noteContext, resetKey 
                   className={
                     isUser
                       ? "max-w-[85%] rounded-xl bg-qace-primary px-3 py-2 text-neutral-950"
-                      : "max-w-[85%] rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-qace-muted"
+                      : "max-w-[85%] rounded-xl border border-white/10 bg-qace-raised px-3 py-2 text-white/90"
                   }
                 >
                   {isLastAssistant ? (
@@ -225,7 +225,7 @@ export default function NotesChatWidget({ topic, section, noteContext, resetKey 
           onKeyDown={onKeyDown}
           rows={1}
           placeholder="Ask about this section…"
-          className="flex-1 resize-none rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-sm text-white placeholder:text-qace-muted focus:border-qace-primary focus:outline-none"
+          className="flex-1 resize-none rounded-lg border border-white/10 bg-qace-dark px-3 py-2 text-sm text-white placeholder:text-qace-muted focus:border-qace-primary focus:outline-none"
           disabled={streaming}
         />
         <button
